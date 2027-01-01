@@ -1,21 +1,27 @@
 # Folio
 
-[**Open the live demo**](https://amirkt20.github.io/folio/) · [Download the personal app](https://github.com/Amirkt20/folio/raw/refs/heads/main/Folio-Study.zip) · [راهنمای فارسی](START-FA.txt)
+[**Open the web app**](https://amirkt20.github.io/folio/) · [Download the personal app](https://github.com/Amirkt20/folio/raw/refs/heads/main/Folio-Study.zip) · [راهنمای فارسی](START-FA.txt)
 
 A bookshelf for your courses. Open a lecture where you left off, turn a difficult page into a note, then check what you remember with flashcards and a timed exam.
 
-![An illustrated mountain lake and university library](lake.jpg)
+## Video walkthrough
+
+https://github.com/user-attachments/assets/1e111149-d650-4cc5-ae49-f9c3eb7258b0
+
+[Watch full size](https://amirkt20.github.io/folio/Folio-Demo.mp4) · [Download MP4](https://github.com/Amirkt20/folio/raw/refs/heads/main/Folio-Demo.mp4) · 1 min 11 sec · English captions
+
+Follow one astronomy lecture from PDF upload to a timed exam. See how to prepare a ChatGPT prompt, save a sample reply as notes, review flashcards and return to the page behind an answer.
 
 ## Try it in a minute
 
-1. Open the **[live demo](https://amirkt20.github.io/folio/)**. Choose **Resume studying** to jump into a sample lecture.
+1. Open the **[web app](https://amirkt20.github.io/folio/)**. Choose **Resume studying** to jump into a sample lecture.
 2. Select **Explain page** to prepare a ChatGPT request, or open **Flashcards** and **Review due** to try active recall without signing in.
 3. For Persian, go to **Settings → Study → Interface language → فارسی → Save settings**. The app remembers the choice for the current library. New libraries start in English.
 4. Choose **Add course** to build your own bookshelf. Export a backup before switching devices.
 
 | Edition | Storage | Study assistant |
 | --- | --- | --- |
-| [Live demo](https://amirkt20.github.io/folio/) | Current browser | Prepared prompts, reply import and offline tools |
+| [Web app](https://amirkt20.github.io/folio/) | Current browser | Prepared prompts, reply import and offline tools |
 | Portable HTML | Local browser storage | Same tools, opens without a server |
 | [Personal app](https://github.com/Amirkt20/folio/raw/refs/heads/main/Folio-Study.zip) | Local SQLite and original files per account | Optional direct generation with approved ChatGPT plan access |
 

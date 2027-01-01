@@ -437,6 +437,10 @@ Try again|تلاش دوباره
 const isFa = () => S.prefs.ui === "fa";
 const digits = (s) => String(s).replace(/[0-9]/g, (n) => "۰۱۲۳۴۵۶۷۸۹"[n]);
 const faPatterns = [
+  [
+    /^Check the format of item (\d+)\. Questions need distinct choices and a zero-based answer index\.$/,
+    "قالب مورد $1 را بررسی کن. گزینه‌ها باید متفاوت باشند و شماره‌گذاری پاسخ درست از صفر شروع شود.",
+  ],
   [/^(\d+)m ago$/, "$1 دقیقه پیش"],
   [/^(\d+)h ago$/, "$1 ساعت پیش"],
   [/^(\d+)d ago$/, "$1 روز پیش"],

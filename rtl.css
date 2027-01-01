@@ -188,3 +188,16 @@
     margin-left: auto;
   }
 }
+
+:root[dir="rtl"] .side .shelfnav .eyebrow {
+  letter-spacing: normal;
+}
+:root[dir="rtl"] .hero .subline span {
+  text-align: right;
+}
+:root[dir="rtl"] .brand {
+  margin-inline: 11px 0;
+}
+:root[dir="rtl"] .readerHeader .brand {
+  margin-inline: 0;
+}

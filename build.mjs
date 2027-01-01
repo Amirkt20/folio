@@ -10,7 +10,7 @@ const js = ["data", "i18n", "ui", "reader", "study", "ai", "tools", "events"]
 new Function(js);
 function build(portable) {
   // Pages can cache the artwork and load the PDF engine on demand.
-  const image = (f) => (portable ? "data:image/png;base64," + encoded(f) : f);
+  const image = (f) => (portable ? "data:image/png;base64," + encoded(f) : f.replace(".png", ".jpg"));
   const styles = css.replace("LAKE", () => image("lake.png")).replace("BOOKS", () => image("books.png"));
   const app = read("base.html")
     .replace("/*STYLE*/", () => styles)

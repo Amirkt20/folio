@@ -4,7 +4,7 @@
 
 A bookshelf for your courses. Open a lecture where you left off, turn a difficult page into a note, then check what you remember with flashcards and a timed exam.
 
-![An illustrated mountain lake and university library](lake.png)
+![An illustrated mountain lake and university library](lake.jpg)
 
 ## Try it in a minute
 

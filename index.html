@@ -449,7 +449,7 @@ kbd {
       rgba(226, 240, 221, 0.5) 31%,
       #fff0 58%
     ),
-    url(lake.png);
+    url(lake.jpg);
   background-size: cover;
   background-position: center 53%;
   border-radius: 18px;
@@ -571,7 +571,7 @@ kbd {
 .jacket {
   position: absolute;
   inset: 0 0 2.8%;
-  background: var(--col) url(books.png) var(--pos) / 302.7% 201.8% no-repeat;
+  background: var(--col) url(books.jpg) var(--pos) / 302.7% 201.8% no-repeat;
   border-radius: 4% 4% 3% 3%/3.5% 3% 2.5% 2.5%;
   color: #fff7d9;
   box-shadow: inset 1px 2px 2px #fff3, inset -2px 0 2px #0f141c17, 0 1px 3px #071b1859;
@@ -2154,6 +2154,60 @@ dialog:has(#toast) #toast {
   }
 }
 
+/* Keep the account controls visible on shorter screens with a typical three pinned courses. */
+.side .shelfnav .eyebrow {
+  gap: 5px;
+  padding-inline: 12px 0;
+  letter-spacing: 0.095em;
+}
+@media (max-height: 830px) {
+  .side {
+    padding-bottom: 14px;
+  }
+  .side .brand {
+    margin-block: 20px 21px;
+  }
+  .side nav,
+  .side .bottom,
+  .side .shelfnav {
+    gap: 3px;
+  }
+  .side .navitem {
+    min-height: 40px;
+  }
+  .side .shelfnav {
+    margin-top: 15px;
+    padding-top: 12px;
+  }
+  .side .pinrow {
+    min-height: 33px;
+  }
+  .side .bottom {
+    padding-top: 16px;
+  }
+  .side .timer {
+    margin-bottom: 6px;
+    min-height: 44px;
+    padding-block: 10px;
+  }
+}
+@media (max-width: 670px) {
+  :root[dir="ltr"] .hero .subline span {
+    text-align: left;
+  }
+  .hero .subline span {
+    max-width: 88%;
+  }
+  .hero:before {
+    background: linear-gradient(
+      90deg,
+      rgba(230, 241, 222, 0.95) 0%,
+      rgba(226, 240, 221, 0.78) 44%,
+      rgba(218, 236, 215, 0.04) 88%
+    );
+  }
+}
+
 /* Mirror the shell and navigation. Documents, code and book titles retain their own direction. */
 :root[dir="rtl"] {
   --sans: "Geeza Pro", Tahoma, Arial, system-ui, sans-serif;
@@ -2343,6 +2397,19 @@ dialog:has(#toast) #toast {
   :root[dir="rtl"] .hero h2 {
     margin-left: auto;
   }
+}
+
+:root[dir="rtl"] .side .shelfnav .eyebrow {
+  letter-spacing: normal;
+}
+:root[dir="rtl"] .hero .subline span {
+  text-align: right;
+}
+:root[dir="rtl"] .brand {
+  margin-inline: 11px 0;
+}
+:root[dir="rtl"] .readerHeader .brand {
+  margin-inline: 0;
 }
 </style></head>
 <body><a href="#main" class="skip">Skip to content</a>
@@ -3211,6 +3278,10 @@ Try again|تلاش دوباره
 const isFa = () => S.prefs.ui === "fa";
 const digits = (s) => String(s).replace(/[0-9]/g, (n) => "۰۱۲۳۴۵۶۷۸۹"[n]);
 const faPatterns = [
+  [
+    /^Check the format of item (\d+)\. Questions need distinct choices and a zero-based answer index\.$/,
+    "قالب مورد $1 را بررسی کن. گزینه‌ها باید متفاوت باشند و شماره‌گذاری پاسخ درست از صفر شروع شود.",
+  ],
   [/^(\d+)m ago$/, "$1 دقیقه پیش"],
   [/^(\d+)h ago$/, "$1 ساعت پیش"],
   [/^(\d+)d ago$/, "$1 روز پیش"],
@@ -6299,6 +6370,7 @@ document.addEventListener("click", async (e) => {
   const el = e.target.closest("[data-act]");
   if (!el || el.disabled) return;
   const key = el.dataset.act;
+  if (el.closest(".side")) $("#app").classList.remove("open");
   try {
     await actions[key]?.(el.dataset.id || "", el);
   } catch (err) {

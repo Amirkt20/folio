@@ -576,3 +576,57 @@
     scroll-behavior: auto !important;
   }
 }
+
+/* Keep the account controls visible on shorter screens with a typical three pinned courses. */
+.side .shelfnav .eyebrow {
+  gap: 5px;
+  padding-inline: 12px 0;
+  letter-spacing: 0.095em;
+}
+@media (max-height: 830px) {
+  .side {
+    padding-bottom: 14px;
+  }
+  .side .brand {
+    margin-block: 20px 21px;
+  }
+  .side nav,
+  .side .bottom,
+  .side .shelfnav {
+    gap: 3px;
+  }
+  .side .navitem {
+    min-height: 40px;
+  }
+  .side .shelfnav {
+    margin-top: 15px;
+    padding-top: 12px;
+  }
+  .side .pinrow {
+    min-height: 33px;
+  }
+  .side .bottom {
+    padding-top: 16px;
+  }
+  .side .timer {
+    margin-bottom: 6px;
+    min-height: 44px;
+    padding-block: 10px;
+  }
+}
+@media (max-width: 670px) {
+  :root[dir="ltr"] .hero .subline span {
+    text-align: left;
+  }
+  .hero .subline span {
+    max-width: 88%;
+  }
+  .hero:before {
+    background: linear-gradient(
+      90deg,
+      rgba(230, 241, 222, 0.95) 0%,
+      rgba(226, 240, 221, 0.78) 44%,
+      rgba(218, 236, 215, 0.04) 88%
+    );
+  }
+}

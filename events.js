@@ -335,6 +335,7 @@ document.addEventListener("click", async (e) => {
   const el = e.target.closest("[data-act]");
   if (!el || el.disabled) return;
   const key = el.dataset.act;
+  if (el.closest(".side")) $("#app").classList.remove("open");
   try {
     await actions[key]?.(el.dataset.id || "", el);
   } catch (err) {

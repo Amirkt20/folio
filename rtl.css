@@ -1,0 +1,190 @@
+/* Mirror the shell and navigation. Documents, code and book titles retain their own direction. */
+:root[dir="rtl"] {
+  --sans: "Geeza Pro", Tahoma, Arial, system-ui, sans-serif;
+  --serif: var(--sans);
+}
+:root[dir="rtl"] :is(h1, h2, h3, .eyebrow, .primary, .navitem, .tabs button) {
+  letter-spacing: normal;
+}
+:root[dir="rtl"] .brand,
+:root[dir="rtl"] .coverTitle:dir(ltr),
+:root[dir="rtl"] .hero h2:dir(ltr) {
+  font-family: Georgia, "Times New Roman", serif;
+}
+:root[dir="rtl"] .side {
+  inset: 0 0 0 auto;
+  border-right: 0;
+  border-left: 1px solid var(--line);
+}
+:root[dir="rtl"] main:not(.focused) {
+  margin-left: 0;
+  margin-right: var(--rail);
+}
+:root[dir="rtl"] .hero {
+  direction: ltr;
+  transform: scaleX(-1);
+}
+:root[dir="rtl"] .heroContent {
+  direction: rtl;
+  transform: scaleX(-1);
+}
+:root[dir="rtl"] .hero h2 {
+  text-align: right;
+}
+:root[dir="rtl"] .hero h2:dir(ltr) {
+  letter-spacing: -0.035em;
+}
+:root[dir="rtl"] .hero h2:dir(rtl),
+:root[dir="rtl"] .mast h1 {
+  line-height: 1.45;
+}
+:root[dir="rtl"] .coverTitle:dir(rtl) {
+  line-height: 1.35;
+  text-align: center;
+  letter-spacing: normal;
+}
+:root[dir="rtl"] .eyebrow {
+  font-size: 0.875rem;
+}
+:root[dir="rtl"] .chevron {
+  transform: scaleX(-1);
+}
+:root[dir="rtl"] :is(.row, .lrow, .lrow button, .bookbutton, .choice, .answer, .noteCard) {
+  text-align: start;
+}
+:root[dir="rtl"] :is(.row, .lrow, .noteCard) [dir="auto"] {
+  text-align: right;
+}
+:root[dir="rtl"] .fsub .dot {
+  margin-left: 9px;
+  margin-right: 0;
+}
+:root[dir="rtl"] .more {
+  right: auto;
+  left: -5px;
+}
+:root[dir="rtl"] .rows .more {
+  left: 15px;
+}
+:root[dir="rtl"] .rows .bookbutton {
+  padding-left: 55px;
+  padding-right: 18px;
+}
+:root[dir="rtl"] .readerHeader .brand {
+  border-right: 0;
+  border-left: 1px solid var(--line);
+  padding-left: 22px;
+  padding-right: 0;
+}
+:root[dir="rtl"] .tutor {
+  border-left: 0;
+  border-right: 1px solid var(--line);
+}
+:root[dir="rtl"] kbd {
+  margin-left: 0;
+  margin-right: auto;
+}
+:root[dir="rtl"] select {
+  background-position: left 12px center;
+  padding-left: 36px;
+  padding-right: 12px;
+}
+:root[dir="rtl"] #interfaceLanguage {
+  text-align: right;
+}
+:root[dir="rtl"]
+  :is(
+    input[type="number"],
+    input[type="date"],
+    kbd,
+    .coverCode,
+    #miniClock,
+    #clock,
+    #examClock,
+    #prompt,
+    pre,
+    code
+  ) {
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+:root[dir="rtl"] .rich [dir="auto"]:dir(ltr) {
+  text-align: left;
+  line-height: 1.65;
+}
+:root[dir="rtl"] .rich li:dir(ltr) {
+  list-style-position: inside;
+}
+:root[dir="rtl"] .subline,
+.bookmeta {
+  unicode-bidi: isolate;
+}
+:root[dir="rtl"] .bookmeta {
+  font-size: 0.86rem;
+}
+:root[dir="rtl"] .tabs button {
+  white-space: nowrap;
+}
+:root[dir="rtl"] .paper h2:dir(rtl) {
+  line-height: 1.45;
+}
+:root[dir="rtl"] .grade button {
+  white-space: normal;
+}
+@media (min-width: 951px) and (max-width: 1140px) {
+  :root[dir="rtl"] .bookmeta {
+    font-size: 0.76rem;
+  }
+  :root[dir="rtl"] .more {
+    left: -7px;
+  }
+}
+@media (max-width: 950px) {
+  :root[dir="rtl"] main:not(.focused) {
+    margin-right: 0;
+  }
+  :root[dir="rtl"] .side {
+    transform: translateX(104%);
+  }
+  :root[dir="rtl"] .open .side {
+    transform: none;
+  }
+}
+@media (max-width: 815px) {
+  :root[dir="rtl"] .tutor {
+    border-right: 0;
+  }
+}
+@media (max-width: 670px) {
+  :root[dir="rtl"] .mast > .ib {
+    margin-right: -7px;
+    margin-left: 0;
+  }
+  :root[dir="rtl"] .rows .bookbutton {
+    padding-left: 45px;
+    padding-right: 12px;
+  }
+  :root[dir="rtl"] .rows .bookbutton .bookmeta {
+    text-align: left;
+  }
+  :root[dir="rtl"] .sectionHead {
+    flex-wrap: wrap;
+  }
+  :root[dir="rtl"] .sectionHead h2 {
+    font-size: 1.25rem;
+  }
+  :root[dir="rtl"] .bookmeta {
+    font-size: 0.78rem;
+  }
+}
+@media (max-width: 535px) {
+  :root[dir="rtl"] .more {
+    left: -6px;
+  }
+  :root[dir="rtl"] .rows .book .more {
+    left: 10px;
+  }
+  :root[dir="rtl"] .hero h2 {
+    margin-left: auto;
+  }
+}

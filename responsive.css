@@ -1,0 +1,578 @@
+@media (min-width: 1650px) {
+  .hero {
+    padding-block: 52px;
+  }
+  .bookmeta {
+    font-size: 0.98rem;
+  }
+  .mast {
+    min-height: 140px;
+  }
+  .side {
+    padding-inline: 24px;
+  }
+  .brand {
+    margin-top: 42px;
+  }
+}
+@media (max-width: 1260px) {
+  :root {
+    --gutter: 32px;
+    --rail: 210px;
+  }
+  .books {
+    column-gap: 22px;
+  }
+  .bookmeta b {
+    margin: 0 1px;
+  }
+  .navitem {
+    padding: 0 10px;
+  }
+  .timer {
+    padding: 10px 7px;
+  }
+  .tools {
+    gap: 14px;
+  }
+  .heroContent {
+    max-width: 65%;
+  }
+  .mast {
+    min-height: 100px;
+  }
+  .sectionHead {
+    margin: 29px auto 19px;
+  }
+}
+@media (max-width: 1140px) and (min-width: 951px) {
+  .bookmeta {
+    font-size: 0.75rem;
+  }
+  .bookmeta b {
+    margin: 0;
+  }
+  .books {
+    gap: 17px;
+  }
+  .more {
+    right: -7px;
+  }
+  .hero h2 {
+    font-size: 2rem;
+  }
+  .side {
+    padding-inline: 14px;
+  }
+  .pinrow {
+    padding-inline: 10px;
+  }
+  .main {
+    padding-inline: 24px;
+  }
+  .toolbar {
+    gap: 7px;
+  }
+  .toolbar select {
+    max-width: 185px;
+  }
+  .planColumns {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 1030px) and (min-width: 951px) {
+  .books {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 22px;
+  }
+}
+@media (max-width: 950px) {
+  :root {
+    --rail: 238px;
+    --gutter: 28px;
+  }
+  .side {
+    transform: translateX(-104%);
+    visibility: hidden;
+    transition: transform 0.18s;
+  }
+  .open .side {
+    visibility: visible;
+    transform: none;
+  }
+  .open .veil {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 11;
+    background: #08241b58;
+  }
+  .mobile {
+    display: inline-flex;
+  }
+  .mast {
+    gap: 10px;
+    justify-content: flex-start;
+    min-height: 88px;
+  }
+  .mast h1 {
+    flex: 1;
+  }
+  main {
+    margin: 0;
+  }
+  .heroContent {
+    max-width: 71%;
+  }
+  .books {
+    column-gap: 20px;
+  }
+  .tools {
+    gap: 12px;
+  }
+  .readerGrid {
+    grid-template-columns: minmax(0, 1fr) 300px;
+  }
+  .tutor {
+    padding: 10px 18px 30px;
+  }
+  .readerHeader {
+    padding: 0 16px;
+  }
+  .pageTools {
+    padding: 10px;
+  }
+  .paperArea {
+    padding: 6px 12px 20px;
+  }
+  .planColumns {
+    grid-template-columns: 1fr;
+  }
+  .bookmeta {
+    font-size: 0.78rem;
+  }
+}
+@media (max-width: 815px) {
+  .books {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 22px;
+  }
+  .hero {
+    background-position: 66% 53%;
+  }
+  .hero .subline {
+    font-size: 0.87rem;
+    gap: 6px;
+  }
+  .fmore {
+    display: none;
+  }
+  .tools {
+    gap: 9px;
+  }
+  .readerGrid {
+    display: flex;
+    flex-direction: column;
+    height: auto;
+  }
+  .viewer {
+    height: 67dvh;
+    min-height: 420px;
+  }
+  .tutor {
+    border-left: 0;
+    border-top: 1px solid var(--line);
+    overflow: visible;
+  }
+  .readerHeader {
+    height: 60px;
+  }
+  .readerHeader .brand {
+    display: none;
+  }
+  .tutor .tabs {
+    max-width: 440px;
+    margin: auto;
+  }
+  .tutor .choices {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  .courseInfo {
+    padding: 22px;
+    gap: 16px;
+  }
+  .courseInfo > .grow {
+    display: none;
+  }
+  .courseInfo h2 {
+    font-size: 1.55rem;
+  }
+}
+@media (max-width: 670px) {
+  :root {
+    --gutter: 18px;
+  }
+  .mast {
+    min-height: 78px;
+    gap: 5px;
+  }
+  .mast h1 {
+    font-size: 1.98rem;
+  }
+  .tools {
+    gap: 5px;
+  }
+  .search {
+    background: transparent;
+    width: 34px;
+    border: 0;
+    height: 34px;
+    min-height: 34px;
+    padding: 0;
+    justify-content: center;
+    color: var(--ink);
+  }
+  .search kbd,
+  .search span {
+    display: none;
+  }
+  .search > .icon {
+    width: 20px;
+    height: 20px;
+  }
+  .avatar {
+    width: 34px;
+    height: 34px;
+    min-height: 34px;
+    margin-left: 4px;
+  }
+  .mast > .ib {
+    margin-left: -7px;
+  }
+  .hero {
+    padding: 22px 21px 55px;
+    background-size: cover, auto 100%;
+    background-position: center, 75% 50%;
+    border-radius: 15px;
+  }
+  .hero:before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      90deg,
+      rgba(230, 241, 222, 0.92) 0%,
+      rgba(226, 240, 221, 0.58) 45%,
+      rgba(218, 236, 215, 0.03) 85%
+    );
+  }
+  .heroContent {
+    position: relative;
+  }
+  .heroContent {
+    max-width: 85%;
+  }
+  .hero h2 {
+    font-size: 1.9rem;
+    margin: 14px 0 7px;
+  }
+  .hero .subline {
+    font-size: 0.82rem;
+    display: block;
+    line-height: 1.6;
+    white-space: normal;
+  }
+  .hero .subline span {
+    display: block;
+  }
+  .hero .subline b {
+    margin: 0 5px;
+  }
+  .hero .subline b:first-of-type {
+    display: none;
+  }
+  .hero .primary {
+    margin-top: 18px;
+    min-height: 40px;
+    padding-inline: 14px;
+    font-size: 0.88rem;
+  }
+  .eyebrow {
+    font-size: 0.715rem;
+  }
+  .sectionHead {
+    gap: 8px;
+    margin-top: 27px;
+  }
+  .sectionHead h2 {
+    font-size: 1.5rem;
+  }
+  .sectionHead .primary {
+    padding: 0 11px;
+    gap: 4px;
+    font-size: 0.85rem;
+    min-height: 38px;
+  }
+  .sectionHead .seg .ib {
+    min-width: 28px;
+    width: 28px;
+    height: 29px;
+    min-height: 29px;
+  }
+  .books {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+  }
+  .bookbutton {
+    gap: 10px;
+  }
+  .row .fsub,
+  .row .fmore {
+    display: none;
+  }
+  .row,
+  .lrow {
+    padding: 12px;
+    gap: 9px;
+    min-height: 58px;
+  }
+  .row > .icon {
+    display: none;
+  }
+  .row .fmain {
+    font-size: 0.9rem;
+  }
+  .ftime {
+    width: 70px;
+    font-size: 0.8rem;
+  }
+  .studyBar {
+    gap: 10px;
+    padding: 18px;
+  }
+  .studyBar > div:first-child {
+    width: 100%;
+  }
+  .studyBar > .grow {
+    display: none;
+  }
+  .courseInfo .cover {
+    width: 70px;
+  }
+  .courseInfo .stack {
+    flex: 1 0 100%;
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+  .courseInfo .stack button {
+    flex: 1;
+    padding-inline: 8px;
+  }
+  .courseInfo,
+  .studyBar {
+    margin-bottom: 18px;
+  }
+  .tabs {
+    gap: 17px;
+    margin-bottom: 16px;
+  }
+  .tabs button {
+    font-size: 0.88rem;
+  }
+  .dropzone {
+    padding: 16px;
+  }
+  .dropzone strong {
+    font-size: 0.94rem;
+  }
+  .toolbar .primary,
+  .toolbar .outline,
+  .studyBar button {
+    padding-inline: 10px;
+    min-height: 40px;
+    font-size: 0.87rem;
+  }
+  .toolbar {
+    gap: 8px;
+  }
+  .toolbar select {
+    max-width: 100%;
+    flex: 1 1 43%;
+  }
+  .toolbar .grow {
+    display: none;
+  }
+  .metrics {
+    grid-template-columns: 1fr;
+    gap: 9px;
+  }
+  .metrics .panel {
+    padding: 16px;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .panel {
+    padding: 15px;
+  }
+  .session {
+    padding: 24px 16px 70px;
+  }
+  .flash,
+  .session .panel {
+    padding: 24px 18px;
+  }
+  .flash h2,
+  .session .panel h2 {
+    font-size: 1.4rem;
+  }
+  .readerHeader {
+    gap: 7px;
+    font-size: 0.875rem;
+  }
+  .readerHeader .back {
+    max-width: 30vw;
+  }
+  .lower progress {
+    max-width: 25%;
+  }
+  .row progress {
+    max-width: 29%;
+  }
+  .rows .bookbutton {
+    padding-right: 45px;
+  }
+  .rows .bookbutton .bookmeta {
+    white-space: normal;
+    text-align: right;
+    font-size: 0.75rem;
+    max-width: 70px;
+  }
+  dialog {
+    max-height: 92dvh;
+    border-radius: 16px;
+  }
+  dialog header {
+    padding: 18px 17px 10px;
+  }
+  dialog form {
+    padding: 6px 17px 19px;
+    gap: 13px;
+  }
+  dialog footer {
+    gap: 8px;
+  }
+  dialog footer .outline,
+  dialog footer .primary {
+    font-size: 0.87rem;
+    padding-inline: 12px;
+  }
+  .twos {
+    gap: 9px;
+  }
+  #form .editorTools {
+    gap: 1px;
+  }
+  #form .editorTools .ib {
+    min-width: 29px;
+    width: 29px;
+  }
+  .timerbuttons button {
+    padding-inline: 12px;
+  }
+}
+@media (max-width: 535px) {
+  .books {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px 22px;
+  }
+  .bookmeta {
+    font-size: 0.8rem;
+  }
+  .sectionHead h2 small {
+    display: none;
+  }
+  .tutor .choices {
+    display: block;
+  }
+  .hero {
+    padding-bottom: 30px;
+    background-position: center, 77% 50%;
+  }
+  .heroContent {
+    max-width: 96%;
+  }
+  .hero h2 {
+    font-size: 1.8rem;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    max-width: 82%;
+  }
+  .twos {
+    grid-template-columns: 1fr;
+  }
+  #range .twos,
+  .twos:has(input[name="a0"]) {
+    grid-template-columns: 1fr 1fr;
+  }
+  .swatches {
+    gap: 7px;
+  }
+  .ib.more {
+    right: -6px;
+  }
+  .rows .book .more {
+    right: 10px;
+  }
+}
+@media (max-width: 385px) {
+  .sectionHead h2 {
+    font-size: 1.3rem;
+  }
+  .sectionHead .seg {
+    display: none;
+  }
+  .mast h1 {
+    font-size: 1.7rem;
+  }
+  .books {
+    gap: 18px 16px;
+  }
+  .bookmeta {
+    font-size: 0.735rem;
+  }
+  .pageTools {
+    gap: 3px;
+  }
+  .hero .primary {
+    min-height: 38px;
+  }
+  .heroContent {
+    max-width: 100%;
+  }
+  .tools {
+    gap: 0;
+  }
+  .courseInfo {
+    padding: 16px;
+  }
+  .choice {
+    padding: 8px;
+  }
+  .stepButtons button {
+    flex: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+    scroll-behavior: auto !important;
+  }
+}

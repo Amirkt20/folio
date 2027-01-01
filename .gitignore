@@ -1,0 +1,13 @@
+/dist/
+/.sites-runtime/
+/.wrangler/
+/node_modules/
+.DS_Store
+/.openai/hosting.json
+.env*
+*.sqlite*
+/.folio-personal/
+*.pem
+Folio-*.json
+
+/Folio.html

@@ -1,0 +1,6 @@
+CREATE TABLE IF NOT EXISTS shelves (
+  owner TEXT PRIMARY KEY NOT NULL,
+  revision INTEGER NOT NULL,
+  object_key TEXT NOT NULL,
+  updated_at INTEGER NOT NULL
+);

@@ -150,7 +150,7 @@ function canDrawCloud() {
   );
 }
 async function syncCloud(manual = false) {
-  if (me.mode !== "hosted" || syncing || sessionEnded) return;
+  if (!inCloud() || syncing || sessionEnded) return;
   if (!manual && document.hidden) return;
   if (blocked) {
     // A conflict must not disable detection of an account change in a different tab.
@@ -193,6 +193,14 @@ async function syncCloud(manual = false) {
 function expireCloudSession(target = "/login") {
   if (sessionEnded) return;
   sessionEnded = blocked = true;
+  if (me.mode === "local") target = "/";
+  stopDesktop(false, true);
+  releaseStorage();
+  if (cleanDialog) {
+    cleanDialog();
+    cleanDialog = null;
+  }
+  pausedStudy = null;
   clearInterval(syncTimer);
   clearInterval(quizClock);
   clearInterval(timer);
@@ -228,7 +236,7 @@ function expireCloudSession(target = "/login") {
   location.replace(target);
 }
 function startCloud() {
-  if (me.mode !== "hosted") return;
+  if (!inCloud()) return;
   clearInterval(syncTimer);
   syncTimer = setInterval(() => syncCloud(), 25000);
   document.addEventListener("visibilitychange", () => {
@@ -250,9 +258,22 @@ function startCloud() {
     };
     window.addEventListener("pagehide", () => notices.close(), { once: true });
   }
-  if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(() => {});
+  if (me.mode === "hosted" && "serviceWorker" in navigator)
+    navigator.serviceWorker.register("/sw.js").catch(() => {});
 }
 function cloudAccount() {
+  if (me.mode === "local" && me.cloudOwner && !cloudPort) {
+    modal(
+      "Cloud library",
+      `<p>${tr("Cloud tab disconnected. Reopen your cloud library to continue.")}</p>${btn(
+        "openCloudOnDesktop",
+        "Open my cloud library",
+        "Cloud",
+        "primary"
+      )}${btn("localLibrary", "Return to local books", "BookOpen", "outline")}`
+    );
+    return;
+  }
   const problem = blocked
     ? `<div class="notice">${ic("Info")}<div>${tr(
         "Export your edits before reloading. The saved cloud copy is unchanged."
@@ -281,16 +302,16 @@ function cloudAccount() {
       "Upload",
       "choice"
     )}${btn("export", "Export full backup", "Download", "choice")}${btn(
-      "installCloud",
-      "Add to home screen",
-      "Download",
+      me.cloudOwner ? "localLibrary" : "installCloud",
+      me.cloudOwner ? "Return to local books" : "Add to home screen",
+      me.cloudOwner ? "BookOpen" : "Download",
       "choice"
     )}${btn("settings", "Settings", "Settings", "choice")}${btn(
       "account",
       "ChatGPT",
       "Sparkles",
       "choice"
-    )}${btn("cloudExit", "Sign out", "LogOut", "choice red")}</div>`
+    )}${btn(me.mode === "local" ? "logout" : "cloudExit", "Sign out", "LogOut", "choice red")}</div>`
   );
   const target = $("#storageInfo");
   getVersions()
@@ -407,7 +428,13 @@ function cloudImport() {
         uiCount(incoming.courses.length, "course") + " · " + uiCount(incoming.notes.length, "note");
       confirmDo(
         "Add these courses?",
-        total + ". " + tr("This adds a copy to your cloud library and keeps your current courses."),
+        total +
+          ". " +
+          tr(
+            inCloud()
+              ? "This adds a copy to your cloud library and keeps your current courses."
+              : "This adds a local copy and keeps your current courses."
+          ),
         "Import",
         async () => {
           await saving;
@@ -435,7 +462,7 @@ function cloudImport() {
               ...incoming.prefs.focus.map((x) => ({ ...x, cid: map.get(x.cid) || "" }))
             );
             const json = JSON.stringify(combined);
-            const out = await post("/api/state", { rev: base, data: json });
+            const out = await post("/api/state", { rev: base, data: json, owner: me.owner });
             if (rev !== base || dirty) throw newConflict();
             setSnapshot({ data: json, rev: out.rev });
             go("home");
@@ -531,9 +558,8 @@ function connectedStudy() {
 function cloudSettings() {
   return `<div class="accountInfo"><div class="eyebrow">ChatGPT</div><h3 dir="auto">${esc(me.name)}</h3>
   <p>${tr("You are signed in. Your lectures, notes and scores sync across your devices.")}</p>
-  <p>${tr(
-    "Your login does not spend your ChatGPT allowance. Use a standard prompt in your own chat, or use the Folio tools if connected."
-  )}</p>
+  <p>${tr("Use the desktop app to generate and save answers directly with your ChatGPT plan.")}</p>
+  ${btn("desktopHelp", "Use Folio Desktop", "Sparkles", "primary")}
   <a class="outline" href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer">${tr(
     "Open ChatGPT"
   )}</a>

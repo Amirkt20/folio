@@ -471,10 +471,17 @@ function settings(section = "prefs") {
  }
  ${
    me.plan
-     ? line(
+     ? btn(
+         me.cloudOwner ? "localLibrary" : "openCloudOnDesktop",
+         me.cloudOwner ? "Return to local books" : "Open my cloud library",
+         "Cloud",
+         "primary"
+       ) +
+       line(
          "Model",
          select("model", [["", "Automatic"], ...(p.model ? [[p.model, p.model]] : [])], p.model)
-       ) + `<small id="modelHint">${tr("Checking available models…")}</small>`
+       ) +
+       `<small id="modelHint">${tr("Checking available models…")}</small>`
      : ""
  }
  ${
@@ -510,14 +517,16 @@ function settings(section = "prefs") {
            ? tr(
                "This library lives in this browser on this device. Clearing browser data or moving this file may hide it."
              )
-           : me.mode === "hosted"
+           : inCloud()
            ? tr("Your files sync to your private account.")
            : tr("Your personal library and files are stored on this device under the current account.")
        } ${tr("Backups include your documents and study records, never login credentials.")}</p>${
-         me.mode === "hosted"
+         inCloud()
            ? btn("cloud", "Cloud library", "Cloud", "outline") +
              btn("cloudImport", "Import a guest library", "Upload", "outline") +
              btn("cloudHistory", "Automatic backups", "History", "outline")
+           : app
+           ? btn("cloudImport", "Import a backup", "Upload", "outline")
            : ""
        }${btn("export", "Export full backup", "Download", "outline")}${btn(
          "restore",

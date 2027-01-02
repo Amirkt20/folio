@@ -339,22 +339,34 @@ function reader() {
      : `<h2>${tr("Study this page")}</h2><p>${
          l.pages[pos]
            ? tr("Get an explanation or test what you remember.")
-           : tr("This page is an image. Use the visual tutor or attach the original in ChatGPT.")
+           : tr("This page is an image. Folio will include it for visual explanations.")
        }</p>
  ${btn("tutor", "Explain page " + (pos + 1), "Sparkles", "primary", "explain")}
- <div class="choices">${btn("tutor", "Ask a question", "MessageCircle", "choice", "ask")}${btn(
+ <div class="choices">${btn("tutor", "Summarize lecture", "FileText", "choice", "summary")}${btn(
          "tutor",
-         "Make exam notes",
-         "NotebookPen",
+         "Teach the full lecture",
+         "BookOpenText",
          "choice",
-         "exam"
-       )}${btn("tutor", "Make full notes", "BookOpen", "choice", "full")}${btn(
+         "lesson"
+       )}${btn("tutor", "Explain every page", "Layers", "choice", "pages")}${btn(
          "tutor",
-         "Create flashcards",
-         "Layers",
+         "Ask a question",
+         "MessageCircle",
          "choice",
-         "cards"
-       )}${btn("tutor", "Generate exam questions", "ClipboardList", "choice", "questions")}</div>
+         "ask"
+       )}${btn("tutor", "Make exam notes", "NotebookPen", "choice", "exam")}${btn(
+         "tutor",
+         "Make full notes",
+         "BookOpen",
+         "choice",
+         "full"
+       )}${btn("tutor", "Create flashcards", "Layers", "choice", "cards")}${btn(
+         "tutor",
+         "Generate exam questions",
+         "ClipboardList",
+         "choice",
+         "questions"
+       )}</div>
  <div class="flex"><h3>${tr("Page notes")}</h3>${ib("newNote", "Plus", "New page note")}</div>${
          saved
            .filter((x) => x.page === pos)

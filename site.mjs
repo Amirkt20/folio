@@ -11,7 +11,7 @@ const css = ["main", "study", "responsive", "rtl", "cloud"]
   .join("\n")
   .replace("LAKE", "/lake.jpg")
   .replace("BOOKS", "/books.jpg");
-const js = ["data", "i18n", "ui", "reader", "study", "ai", "tools", "cloud", "events"]
+const js = ["data", "i18n", "ui", "reader", "study", "ai", "tools", "cloud", "desktop", "events"]
   .map((x) => read(x + ".js"))
   .join("\n");
 new Function(js);
@@ -42,8 +42,7 @@ for (const [f, type] of Object.entries({
 for (const folder of ["dist/server", "dist/.openai"]) fs.mkdirSync(folder, { recursive: true });
 fs.copyFileSync(".openai/hosting.json", "dist/.openai/hosting.json");
 fs.mkdirSync("dist/.openai/drizzle", { recursive: true });
-for (const name of ["0000_library.sql", "0001_cloud.sql"])
-  fs.copyFileSync(name, "dist/.openai/drizzle/" + name);
+for(const name of ["0000_library.sql", "0001_cloud.sql"]) fs.copyFileSync(name,"dist/.openai/drizzle/"+name);
 const constants = {
   FOLIO_APP: app,
   LOGIN_PAGE: auth,

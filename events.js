@@ -298,7 +298,15 @@ const actions = {
         : tab
     ),
   aiLecture: (id) => tutor(lecture(id).cid, id, "exam"),
-  tutor: (k) => tutor(cid, lid, k, k === "explain" || k === "ask" ? lecture(lid).page : null),
+  tutor: (k) =>
+    tutor(cid, lid, k === "pages" ? "explain" : k, k === "explain" || k === "ask" ? lecture(lid).page : null),
+  desktopHelp: () => desktopInstructions(),
+  openCloudOnDesktop: () => openCloudOnDesktop(),
+  localLibrary: () => returnLocal(),
+  allowDesktop: () => grantDesktop(),
+  backToDesktop: () => window.opener?.focus(),
+  stopDesktop: () => stopDesktop(),
+  resumeAI: () => resumeAI(),
   manual: () => makeJob("manual"),
   quick: () => makeJob("quick"),
   copyPrompt: () => copyText($("#prompt").value),
@@ -345,7 +353,9 @@ const actions = {
   },
   logout: async () => {
     await saving;
+    if (dirty || saveError) throw Error("Export your work before switching accounts.");
     const { confirmed } = await post("/api/logout", {});
+    releaseStorage();
     if (!confirmed)
       alert(
         tr(
@@ -359,6 +369,7 @@ document.addEventListener("click", async (e) => {
   const el = e.target.closest("[data-act]");
   if (!el || el.disabled) return;
   const key = el.dataset.act;
+  if (key === "allowDesktop" && !e.isTrusted) return;
   if (el.closest(".side")) $("#app").classList.remove("open");
   try {
     await actions[key]?.(el.dataset.id || "", el);

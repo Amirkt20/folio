@@ -250,6 +250,7 @@ function sample() {
 }
 async function request(path, options = {}) {
   if (me.mode === "hosted" && sessionEnded) throw Error("Session ended");
+  if (me.cloudOwner && storageRoute(path, options.method)) return fetchStorage(path, options);
   const r = await fetch(path, {
     cache: "no-store",
     ...options,
@@ -318,7 +319,7 @@ let saving = Promise.resolve(),
   prev = "",
   blocked = false;
 function save() {
-  if (me.mode === "hosted") return saveCloud();
+  if (inCloud()) return saveCloud();
   dirty = true;
   const data = JSON.stringify(S);
   saving = saving
@@ -412,7 +413,7 @@ async function init() {
       if (!prev) S.prefs.by = me.name;
       if (location.search.includes("lang=fa")) {
         S.prefs.ui = "fa";
-        history.replaceState(null, "", "/");
+        if (!location.search.includes("desktopLink=")) history.replaceState(null, "", "/");
       }
     }
     if (!prev || (me.mode === "hosted" && JSON.stringify(S) !== prev)) await save();
@@ -427,12 +428,22 @@ async function init() {
     if (volatile) warn("Temporary session. Export a backup before closing this window.");
     if (location.search.includes("connected=1")) {
       history.replaceState(null, "", "/");
-      settings("account");
-      toast("Account connected. Review your plan settings.");
+      if (me.mode === "local") {
+        const first = me.plan && me.welcome;
+        desktopWelcome(first);
+        if (first) post("/api/acknowledge", { owner: me.owner }).catch(() => {});
+      }
+    }
+    if (me.mode === "hosted") awaitDesktop();
+    if (me.mode === "local" && location.search.includes("desktop=1")) {
+      rememberSelection();
+      history.replaceState(null, "", "/");
+      desktopWelcome();
     }
     if (location.search.includes("login=failed")) {
       history.replaceState(null, "", "/");
-      settings("account");
+      if (me.mode === "local") desktopWelcome();
+      else settings("account");
       toast("Sign-in did not finish. Check your account and try again.");
     }
   } catch (e) {

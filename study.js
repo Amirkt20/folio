@@ -134,6 +134,7 @@ function editNote(id = "", draft = {}) {
   const draftKey =
     "folio-draft-" +
     (me.owner || "file") +
+    (me.cloudOwner ? "-" + me.cloudOwner : "") +
     "-" +
     (id || item.cid + "-" + item.lid + "-" + (item.page ?? "course"));
   modal(
@@ -481,12 +482,7 @@ function sessionView() {
             " · " +
             Math.round((100 * a.score) / a.questions.length) +
             "%"
-      }</h1>${btn(
-        "exitSession",
-        review ? "Back to flashcards" : "Back to practice",
-        "",
-        "primary"
-      )}</div>` +
+      }</h1>${btn("exitSession", review ? "Back to flashcards" : "Back to practice", "", "primary")}</div>` +
       (review
         ? ""
         : a.questions
@@ -515,13 +511,7 @@ function sessionView() {
       a.show
         ? `<div class="grade">${["again", "hard", "good", "easy"]
             .map((s, i) =>
-              btn(
-                "rate",
-                ["Again · 10m", "Hard", "Good", "Easy"][i],
-                "",
-                i === 2 ? "primary" : "outline",
-                s
-              )
+              btn("rate", ["Again · 10m", "Hard", "Good", "Easy"][i], "", i === 2 ? "primary" : "outline", s)
             )
             .join("")}</div>`
         : ""
@@ -547,9 +537,11 @@ function sessionView() {
         : btn("nextQ", "Next question", "", "primary")
     }</div>`;
   }
-  return `<div class="session"><div class="flex"><h2>${tr(
-    review ? "Flashcards" : "Practice exam"
-  )}</h2>${ib("exitSession", "X", "End session")}</div>${content}</div>`;
+  return `<div class="session"><div class="flex"><h2>${tr(review ? "Flashcards" : "Practice exam")}</h2>${ib(
+    "exitSession",
+    "X",
+    "End session"
+  )}</div>${content}</div>`;
 }
 function sessionExit() {
   const c = active.origin,

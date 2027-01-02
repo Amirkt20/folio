@@ -1,11 +1,11 @@
 {
   "name": "folio-study-library",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "description": "Personal study library for lectures, notes and active recall",
   "type": "module",
   "private": true,
   "engines": {
-    "node": ">=22.13"
+    "node": ">=24"
   },
   "scripts": {
     "start": "node server.mjs",

@@ -23,6 +23,7 @@ function app() {
   const elem = () => ({
     append() {},
     appendChild() {},
+    setAttribute() {},
     classList: { add() {}, remove() {} },
     addEventListener() {},
     focus() {},
@@ -51,6 +52,13 @@ function app() {
     crypto,
     console,
     URL,
+    URLSearchParams,
+    TextDecoder,
+    Response,
+    AbortController,
+    MessageChannel,
+    requestAnimationFrame: () => 1,
+    cancelAnimationFrame() {},
     Blob,
     File,
     structuredClone,
@@ -291,6 +299,10 @@ test("Simulated approval creates a separate library, keeps tokens server side an
     const res = new EventEmitter();
     res.headers = {};
     res.setHeader = (k, v) => (res.headers[k] = v);
+    res.write = (chunk) => {
+      res.frames = (res.frames || "") + chunk;
+      return true;
+    };
     res.end = (s) => {
       res.body = s;
     };
@@ -301,6 +313,11 @@ test("Simulated approval creates a separate library, keeps tokens server side an
     await app.controller(req, res);
     if (res.headers["Set-Cookie"]) cookie = res.headers["Set-Cookie"].split(";")[0];
     if (res.headers.Location) return res.headers.Location;
+    if (res.frames)
+      return res.frames
+        .trim()
+        .split("\n")
+        .map((line) => JSON.parse(line));
     return url === "/" ? null : JSON.parse(res.body);
   }
   const client = "test_folio",
@@ -313,6 +330,21 @@ test("Simulated approval creates a separate library, keeps tokens server side an
       return Response.json({ issuer, jwks_uri: issuer + "/jwks", revocation_endpoint: issuer + "/revoke" });
     if (url.endsWith("/jwks")) return Response.json({ keys: [key] });
     if (url.endsWith("/revoke")) return new Response("");
+    if (url === "https://api.openai.com/v1/models") {
+      assert.equal(options.headers.Authorization, "Bearer test_token_only");
+      return Response.json({ models: [{ slug: "study", visibility: "list" }] });
+    }
+    if (url === "https://api.openai.com/v1/responses") {
+      assert.equal(options.headers.Authorization, "Bearer test_token_only");
+      const b = JSON.parse(options.body);
+      assert.equal(b.store, false);
+      assert.equal(b.stream, true);
+      assert.equal(b.model, "study");
+      assert.equal(b.input[0].content[0].text, "A lecture about stars");
+      return new Response(
+        'data: {"type":"response.output_text.delta","delta":"A test summary"}\n\ndata: {"type":"response.completed"}\n\n'
+      );
+    }
     if (url.endsWith("/oauth/token")) {
       const input = options.body;
       assert.equal(input.get("client_id"), client);
@@ -324,6 +356,7 @@ test("Simulated approval creates a separate library, keeps tokens server side an
           aud: client,
           sub: "one",
           name: "Learner",
+          email: "learner@example.invalid",
           exp: Date.now() / 1000 + 1000,
           nonce,
         });
@@ -357,6 +390,19 @@ test("Simulated approval creates a separate library, keeps tokens server side an
     assert.notEqual(guest, account.owner);
     owner = account.owner;
     assert.doesNotMatch(JSON.stringify(account), /test_token_only|refresh_token|id_token/);
+    assert.equal(account.email, "learner@example.invalid");
+    assert.equal(account.welcome, true);
+    await call("/api/acknowledge", { owner });
+    assert.equal((await call("/api/me")).welcome, false);
+    const job = { prompt: "A lecture about stars", images: [], owner };
+    assert.match((await call("/api/ai/stream", { ...job, owner: guest })).error, /Account changed/);
+    const frames = await call("/api/ai/stream", job);
+    assert.deepEqual(frames, [
+      { type: "start" },
+      { type: "text", delta: "A test summary" },
+      { type: "done", text: "A test summary" },
+    ]);
+    assert.doesNotMatch(JSON.stringify(frames), /test_token_only/);
     assert.equal(statSync(join(root, "token-" + digest(owner) + ".json")).mode & 0o777, 0o600);
     assert.equal((await call("/api/state", { rev: 0, data: '{"courses":[]}', owner })).rev, 1);
     assert.equal((await call("/api/logout", {})).confirmed, true);
@@ -499,4 +545,133 @@ test("Hosted account and backup controls are localized, with no paid generation 
   assert.equal(run("document.documentElement.dir"), "rtl");
   assert.match(items["#overlay"].innerHTML, /پشتیبان/);
   assert.match(items["#overlay"].innerHTML, /cloudImport/);
+});
+
+function studyDevice() {
+  const { run, items } = app();
+  items.dialog = items["#overlay"];
+  items["#form"] = {};
+  items["#liveAnswer"] = { setAttribute() {} };
+  items["#aiMessage"] = {};
+  items["#aiProgress"] = {};
+  run(`me={mode:"local",owner:"verified-student",plan:true,connected:true,email:"student@example.invalid"};
+       const source=S.lectures[2], initial=S.notes.length;
+       const options={cid:source.cid,lid:source.id,language:"Persian",writing:"English",start:1,end:8,custom:"Explain gently"};
+       editNote=()=>{}; togglePreview=()=>{};save=async()=>{};
+       let inputs=[];`);
+  return { run, items };
+}
+test("Desktop streams a selection into one note with its actual course and lecture", async () => {
+  const { run, items } = studyDevice();
+  await run(`request=async(path,opt)=>{
+    if(path!=="/api/ai/stream")throw Error("unexpected endpoint");
+    inputs.push(JSON.parse(opt.body));
+    return new Response('{"type":"start"}\\n{"type":"text","delta":"study"}\\n{"type":"done","text":"A saved summary"}\\n',{headers:{"Content-Type":"application/x-ndjson"}});
+  };
+  directStudy(buildJob({...options,kind:"summary"}))`);
+  assert.equal(run("S.notes.length===initial+1"), true);
+  assert.equal(run("S.notes.at(-1).body"), "A saved summary");
+  assert.equal(run("S.notes.at(-1).cid===source.cid&&S.notes.at(-1).lid===source.id"), true);
+  assert.equal(run("inputs.length"), 1);
+  assert.equal(run("inputs[0].owner"), "verified-student");
+  assert.match(run("inputs[0].prompt"), /Summarize.*English/);
+  assert.equal(items["#liveAnswer"].textContent, "A saved summary");
+  assert.doesNotMatch(items.dialog.innerHTML, /Copy prompt|Paste the answer/);
+});
+test("A missing terminal frame does not save partial text. Retry keeps the finished pages", async () => {
+  const { run, items } = studyDevice();
+  await run(`const sequence=buildJob({...options,kind:"explain"});
+ request=async(path,opt)=>{
+  inputs.push(JSON.parse(opt.body));
+  const body=inputs.length===2?{type:"text",delta:"unfinished"}:{type:"done",text:inputs.length===1?"First six":"Last two"};
+  return new Response(JSON.stringify(body),{headers:{"Content-Type":"application/x-ndjson"}});
+ };
+ directStudy(sequence)`);
+  assert.equal(run("S.notes.length===initial"), true);
+  assert.equal(run("pausedStudy.finished.length"), 1);
+  assert.match(items.dialog.innerHTML, /Retry generation/);
+  assert.match(run("inputs[0].prompt"), /each page separately in Persian/);
+  assert.doesNotMatch(run("inputs[0].prompt"), /page 7 ---/);
+  await run("resumeAI()");
+  assert.equal(run("inputs.length"), 3);
+  assert.equal(run("inputs[1].prompt===inputs[2].prompt"), true);
+  assert.match(run("inputs[2].prompt"), /page 7 ---/);
+  assert.equal(run("S.notes.at(-1).body"), "First six\n\nLast two");
+  assert.equal(run("S.notes.length===initial+1"), true);
+});
+test("Selection and language are respected for a full lesson, and cancel stops before saving", async () => {
+  const { run } = studyDevice();
+  run(`const section=buildJob({...options,start:2,end:3,kind:"lesson"});
+ streamLesson=async(x,signal)=>{inputs.push(x);closeModal();signal.throwIfAborted();return "unused";}`);
+  await run("directStudy(section)");
+  assert.match(run("inputs[0].prompt"), /self-contained lesson in Persian/);
+  assert.match(run("inputs[0].prompt"), /page 2 ---/);
+  assert.doesNotMatch(run("inputs[0].prompt"), /page (1|4) ---/);
+  assert.equal(run("pausedStudy===null && S.notes.length===initial"), true);
+  assert.throws(() => run('buildJob({...options,kind:"summary",end:999})'), /valid page range/);
+});
+test("Hosted sessions and identity-only accounts cannot start inference", async () => {
+  const { run } = studyDevice();
+  await assert.rejects(run("me.plan=false;streamLesson({},new AbortController().signal,()=>{})"), /Connect/);
+  await assert.rejects(
+    run('me.mode="hosted";me.plan=true;streamLesson({},new AbortController().signal,()=>{})'),
+    /Connect/
+  );
+  assert.equal(run("equalAccount('LEARNER@example.invalid','learner@example.invalid')"), true);
+  assert.equal(run("equalAccount('different@example.invalid',me.email)"), false);
+  assert.equal(run("equalAccount('','')"), false);
+  assert.equal(
+    new URL(
+      begin("urn:uuid:" + randomUUID(), "http://127.0.0.1:43827/auth/callback", {
+        client_id: "test",
+        requestPlan: true,
+      }).url
+    ).searchParams.get("prompt"),
+    "consent"
+  );
+  assert.equal(
+    new URL(
+      begin("urn:uuid:" + randomUUID(), "http://127.0.0.1:43827/auth/callback", { client_id: "test" }).url
+    ).searchParams.has("prompt"),
+    false
+  );
+});
+test("Cloud pairing requires the opener, expected origin, matching request and explicit approval", async () => {
+  const { run, items } = studyDevice();
+  run(`me.mode="hosted";location.origin=libraryOrigin;
+ const opener=window.opener={};const nonce=uid();pendingShare={nonce};
+ const channel=new MessageChannel();
+ const offer={source:opener,origin:desktopOrigin,data:{type:"folio:storage",nonce,email:me.email},ports:[channel.port1]};
+ let messages=[];channel.port2.onmessage=({data})=>messages.push(data);`);
+  try {
+    assert.equal(run("trustedDesktopMessage(offer)"), true);
+    assert.equal(run("trustedDesktopMessage({...offer,origin:'https://other.invalid'})"), false);
+    assert.equal(run("trustedDesktopMessage({...offer,source:{}})"), false);
+    assert.equal(run("trustedDesktopMessage({...offer,data:{...offer.data,nonce:uid()}})"), false);
+    run("desktopMessage(offer)");
+    assert.match(items.dialog.innerHTML, /Allow this session/);
+    assert.equal(run("messages.length===0 && !sharePort && pendingShare.port===channel.port1"), true);
+    for (const path of [
+      "/api/me",
+      "/api/logout",
+      "/api/ai",
+      "/api/ai/stream",
+      "/api/connect",
+      "/auth/callback",
+      "/api/models",
+      "/api/state?x=1",
+    ])
+      assert.equal(run(`storageRoute("${path}","POST")||storageRoute("${path}")`), false);
+    assert.equal(run('storageRoute("/api/state","POST")&&storageRoute("/api/file/"+uid(),"GET")'), true);
+    await run(`prev=JSON.stringify(S); request=async (path)=>{
+ inputs.push(path);return Response.json(path==="/api/changes"?{rev:1}:{data:prev,rev:1});};grantDesktop()`);
+    assert.equal(run("sharePort===channel.port1"), true);
+    await run(`new Promise(resolve=>{channel.port2.onmessage=({data})=>{messages.push(data);if(data.type==="response")resolve()};
+ channel.port2.postMessage({id:"blocked",path:"/api/ai/stream",method:"POST"});
+ channel.port2.postMessage({id:"read",path:"/api/state",method:"GET"})})`);
+    assert.equal(run('messages[0].type==="approved"&&messages[1].id==="read"'), true);
+    assert.equal(run('inputs.join(",")'), "/api/changes,/api/state");
+  } finally {
+    run("channel.port1.close();channel.port2.close()");
+  }
 });

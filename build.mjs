@@ -4,7 +4,7 @@ process.chdir(fileURLToPath(new URL("./", import.meta.url)));
 const read = (f) => fs.readFileSync(f, "utf8");
 const encoded = (f) => fs.readFileSync(f).toString("base64");
 const css = ["main", "study", "responsive", "rtl", "cloud"].map((name) => read(name + ".css")).join("\n");
-const js = ["data", "i18n", "ui", "reader", "study", "ai", "tools", "cloud", "events"]
+const js = ["data", "i18n", "ui", "reader", "study", "ai", "tools", "cloud", "desktop", "events"]
   .map((name) => read(name + ".js"))
   .join("\n");
 new Function(js);

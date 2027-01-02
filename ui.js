@@ -220,7 +220,14 @@ function sidebar() {
      .join("") || btn("pins", "Pin a course", "Pin", "navitem")
  }</div>
  <div class="bottom">${
-   publicDemo()
+   me.mode === "local" && me.plan
+     ? btn(
+         me.cloudOwner ? "cloud" : "openCloudOnDesktop",
+         me.cloudOwner ? "Cloud library" : "Open my cloud library",
+         "Cloud",
+         "navitem"
+       )
+     : publicDemo()
      ? `<a href="https://folio-study-library.lankyrhino6.chatgpt.site/" class="navitem" target="_blank" rel="noopener noreferrer">${ic(
          "Cloud",
          20
@@ -254,14 +261,12 @@ function mainHeader(title) {
   return `<div class="mast">${ib("menu", "Menu", "Menu", "", "mobile")}<h1 dir="auto" class="clip">${esc(
     title
   )}</h1>
- <div class="tools">${
-   me.mode === "hosted" ? cloudMark() : ""
- }<button class="search" data-act="search" aria-label="${tr("Search library")}">${ic("Search", 18)}<span>${tr(
+ <div class="tools">${inCloud() ? cloudMark() : ""}<button class="search" data-act="search" aria-label="${tr(
     "Search library"
-  )}</span><kbd>⌘ K</kbd></button>
+  )}">${ic("Search", 18)}<span>${tr("Search library")}</span><kbd>⌘ K</kbd></button>
  ${ib("bell", "Bell", "Review reminders", "", due ? "indicator" : "", 21)}
  <button aria-label="${tr("Your profile")}" class="avatar" data-act="${
-    me.mode === "hosted" ? "cloud" : "settings"
+    inCloud() ? "cloud" : "settings"
   }" title="${esc(name)}">${name === "Guest" ? ic("User", 21) : esc(initials)}</button></div></div>`;
 }
 function draw() {

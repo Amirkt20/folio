@@ -74,10 +74,7 @@ export function makeLocal(root, origin, html) {
     const sid = random();
     run("DELETE FROM sessions WHERE expiration<?", Date.now());
     run("INSERT INTO sessions VALUES (?,?,?,?)", digest(sid), guest, owner, Date.now() + 2592000000);
-    res.setHeader(
-      "Set-Cookie",
-      "folio_session=" + sid + "; HttpOnly; Path=/; SameSite=Lax; Max-Age=2592000"
-    );
+    res.setHeader("Set-Cookie", "folio_session=" + sid + "; HttpOnly; Path=/; SameSite=Lax; Max-Age=2592000");
     return session(sid);
   }
   const controller = async (req, res) => {
@@ -99,10 +96,7 @@ export function makeLocal(root, origin, html) {
       res.end();
     };
     try {
-      if (
-        req.headers.host !== new URL(origin).host ||
-        (req.headers.origin && req.headers.origin !== origin)
-      )
+      if (req.headers.host !== new URL(origin).host || (req.headers.origin && req.headers.origin !== origin))
         return reply(403, { error: "This app runs on the current device only." });
       const url = new URL(req.url, origin),
         p = url.pathname,
@@ -155,13 +149,21 @@ export function makeLocal(root, origin, html) {
         const retry = !!get("SELECT v FROM data WHERE k=?", "retry:" + s.id);
         return reply(200, {
           mode: "local",
+          welcome: !!a && !get("SELECT v FROM data WHERE k=?", "welcome:" + owner),
           owner,
           accounts,
           retry,
           name: a?.name || "Guest",
+          email: a?.email || "",
           plan: !!planGranted(readToken(owner)),
           connected: !!a,
         });
+      }
+      if (p === "/api/acknowledge" && m === "POST") {
+        if ((await json()).owner !== owner || !planGranted(readToken(owner)))
+          return reply(403, { error: "Connect your ChatGPT plan first." });
+        run("INSERT OR REPLACE INTO data VALUES (?,?)", "welcome:" + owner, "1");
+        return reply(200, { ok: true });
       }
       if (p === "/api/connect" && m === "POST") {
         const { id } = await json(),
@@ -175,7 +177,13 @@ export function makeLocal(root, origin, html) {
         const tx = begin(
           host,
           origin + "/auth/callback",
-          account ? { ...account, client_id: account.client || account.client_id } : null
+          account
+            ? {
+                ...account,
+                client_id: account.client || account.client_id,
+                requestPlan: id === owner && !planGranted(readToken(owner)),
+              }
+            : null
         );
         pending.set(s.id, tx);
         return reply(200, { url: tx.url });
@@ -242,13 +250,45 @@ export function makeLocal(root, origin, html) {
       }
       if (m === "GET" && p === "/api/models")
         return reply(200, await locked(owner, async () => models(await current(owner))));
-      if (m === "POST" && p === "/api/ai") {
+      if (m === "POST" && (p === "/api/ai" || p === "/api/ai/stream")) {
         const job = await json();
         if (job.owner !== owner) return reply(409, { error: "Account changed. Reload before generating." });
         const control = new AbortController();
         res.once("close", () => {
           if (!res.writableEnded) control.abort();
         });
+        if (p === "/api/ai/stream") {
+          if (!planGranted(readToken(owner)))
+            return reply(403, { error: "Connect your ChatGPT plan first." });
+          const event = (data) => {
+            if (!control.signal.aborted && !res.destroyed) res.write(JSON.stringify(data) + "\n");
+          };
+          res.writeHead(200, {
+            "Content-Type": "application/x-ndjson; charset=utf-8",
+            "Cache-Control": "no-store",
+          });
+          event({ type: "start" });
+          try {
+            const text = await locked(owner, async () => {
+              control.signal.throwIfAborted();
+              const t = await current(owner);
+              if (!planGranted(t)) throw Error("Reconnect ChatGPT in Settings.");
+              return generate(t, job, control.signal, (delta) => event({ type: "text", delta }));
+            });
+            event({ type: "done", text });
+          } catch (e) {
+            const safe =
+              /^(Connect your|Your session|ChatGPT|Plan access|Select|Sign in|Reconnect|Generation|Request too|Invalid page|Sign-in)/.test(
+                e.message
+              );
+            event({
+              type: "error",
+              error: safe ? e.message : "The connection stopped. Check your network and try again.",
+            });
+          }
+          res.end();
+          return;
+        }
         const text = await locked(owner, async () => generate(await current(owner), job, control.signal));
         return reply(200, { text });
       }
@@ -273,7 +313,9 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const port = Number(process.env.FOLIO_PORT || 43827),
     origin = "http://127.0.0.1:" + port;
   const app = makeLocal(
-    path.join(homedir(), ".folio-personal"),
+    process.env.FOLIO_DATA_DIR
+      ? path.resolve(process.env.FOLIO_DATA_DIR)
+      : path.join(homedir(), ".folio-personal"),
     origin,
     fs.readFileSync(new URL("./Folio.html", import.meta.url))
   );
@@ -292,12 +334,13 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
       "Folio is ready at " + origin + "\nKeep this window open while studying. Press Ctrl+C to stop."
     );
     if (!process.argv.includes("--no-open")) {
+      const start = origin + "/?desktop=1";
       const [cmd, ...args] =
         process.platform === "darwin"
-          ? ["open", origin]
+          ? ["open", start]
           : process.platform === "win32"
-          ? ["rundll32", "url.dll,FileProtocolHandler", origin]
-          : ["xdg-open", origin];
+          ? ["rundll32", "url.dll,FileProtocolHandler", start]
+          : ["xdg-open", start];
       spawn(cmd, args, { stdio: "ignore" })
         .on("error", () => console.log("Open the address above in a browser."))
         .unref();

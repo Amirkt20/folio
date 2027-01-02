@@ -35,12 +35,19 @@ footer{padding-top:17px;border-top:1px solid #dfe5dc;display:flex;justify-conten
 <footer><a href="https://help.openai.com/en/articles/4936828-resetting-or-changing-your-chatgpt-password" rel="noopener noreferrer" target="_blank" data-fa="راهنمای بازیابی رمز">Forgot your password?</a>
 <a href="https://amirkt20.github.io/folio/" rel="noopener noreferrer" target="_blank" data-fa="نسخهٔ آزمایشی بدون ورود">Try a guest library</a></footer></div></main>
 <script>
+const linkId=new URLSearchParams(location.search).get("desktopLink");
+const returnPath = /^[a-f0-9-]{36}$/.test(linkId||"") ? "/?desktopLink="+linkId : "/";
+function signInPath(fa){
+ const next=returnPath+(fa?(returnPath.includes("?")?"&":"?")+"lang=fa":"");
+ document.querySelector(".enter").href="/signin-with-chatgpt?return_to="+encodeURIComponent(next);
+}
+signInPath(false);
 const lang=document.querySelector("#lang"),copy=document.querySelectorAll("[data-fa]");
 copy.forEach(x=>x.dataset.en=x.textContent);
 lang.addEventListener("click",()=>{
  const html=document.documentElement,fa=html.lang==="en";
  html.lang=fa?"fa":"en";html.dir=fa?"rtl":"ltr";lang.lang=fa?"en":"fa";lang.textContent=fa?"English":"فارسی";
  copy.forEach(x=>x.textContent=x.dataset[html.lang]);
- document.querySelector(".enter").href=fa?"/signin-with-chatgpt?return_to=%2F%3Flang%3Dfa":"/signin-with-chatgpt?return_to=%2F";
+ signInPath(fa);
 });
 </script></body></html>

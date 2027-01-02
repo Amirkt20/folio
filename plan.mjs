@@ -40,6 +40,7 @@ export function begin(host, redirect, existing) {
   });
   if (!client) params.set("agent_name_hint", "Folio");
   else if (existing.email) params.set("login_hint", existing.email);
+  if (client && existing?.requestPlan) params.set("prompt", "consent");
   return {
     url: issuer + "/api/accounts/authorize?" + params,
     nonce,
@@ -201,6 +202,18 @@ async function provider(path, t, opts = {}) {
     ...opts,
     headers: { Authorization: "Bearer " + t.access_token, "Content-Type": "application/json" },
   });
+  if (!r.ok) {
+    const data = await r.json().catch(() => null);
+    const code = data?.error?.code || data?.code;
+    if (code === "subscription_sharing_user_not_eligible")
+      throw Error("ChatGPT plan usage is unavailable for this account or workspace.");
+    if (code === "subscription_sharing_usage_unavailable")
+      throw Error("ChatGPT cannot check plan usage right now. Try again later.");
+    if (code === "subscription_sharing_usage_limit_exceeded")
+      throw Error("ChatGPT plan limit reached. Review usage in Settings.");
+    if (code === "chatpass_v2_scope_not_authorized" || code === "chatpass_v2_invalid_authorization_context")
+      throw Error("Reconnect ChatGPT in Settings.");
+  }
   if (r.status === 401) throw Error("Your session expired. Reconnect ChatGPT.");
   if (r.status === 429 || r.status === 403)
     throw Error("Plan access or usage limit reached. Check ChatGPT settings.");
@@ -214,7 +227,7 @@ export async function models(t) {
     .filter((x) => x.visibility === "list" && x.slug)
     .map((x) => ({ slug: x.slug, name: x.display_name || x.slug }));
 }
-export async function consume(stream) {
+export async function consume(stream, onDelta = () => {}) {
   let buffer = "",
     answer = "",
     completed = false;
@@ -223,9 +236,17 @@ export async function consume(stream) {
     const raw = s.slice(5).trim();
     if (!raw || raw === "[DONE]") return;
     const ev = JSON.parse(raw);
-    if (ev.type === "response.output_text.delta") answer += ev.delta;
+    if (ev.type === "response.output_text.delta" && typeof ev.delta === "string") {
+      answer += ev.delta;
+      if (answer.length > 2000000) throw Error("Select fewer pages.");
+      onDelta(ev.delta);
+    }
     if (["error", "response.failed", "response.incomplete"].includes(ev.type)) {
       const code = ev.response?.error?.code || ev.code || "";
+      if (code === "subscription_sharing_user_not_eligible")
+        throw Error("ChatGPT plan usage is unavailable for this account or workspace.");
+      if (code === "subscription_sharing_usage_unavailable")
+        throw Error("ChatGPT cannot check plan usage right now. Try again later.");
       throw Error(
         code.includes("usage")
           ? "ChatGPT plan limit reached. Review usage in Settings."
@@ -254,7 +275,7 @@ export async function consume(stream) {
   if (!completed || !answer.trim()) throw Error("ChatGPT did not return a complete answer.");
   return answer;
 }
-export async function generate(t, job, signal) {
+export async function generate(t, job, signal, onDelta) {
   if (
     typeof job.prompt !== "string" ||
     !job.prompt.trim() ||
@@ -263,6 +284,7 @@ export async function generate(t, job, signal) {
     job.images.length > 6
   )
     throw Error("Select fewer pages.");
+  signal.throwIfAborted();
   const available = await models(t),
     model = job.model || available[0]?.slug;
   if (!model || !available.find((m) => m.slug === model))
@@ -288,5 +310,5 @@ export async function generate(t, job, signal) {
       input: [{ role: "user", content }],
     }),
   });
-  return consume(r.body);
+  return consume(r.body, onDelta);
 }

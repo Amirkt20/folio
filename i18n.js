@@ -581,3 +581,105 @@ for (const [en, fa] of Object.entries({
   "Unable to open this library. Check your connection.": "کتابخانه باز نشد. اتصال اینترنت را بررسی کن.",
 }))
   faStrings.set(en, fa);
+
+for (const [en, fa] of Object.entries({
+  Summary: "خلاصه",
+  "Full lesson": "تدریس کامل",
+  "This adds a local copy and keeps your current courses.":
+    "یک نسخه به کتابخانهٔ این کامپیوتر اضافه می‌شود و درس‌های قبلی دست‌نخورده می‌مانند.",
+  "ChatGPT plan usage is unavailable for this account or workspace.":
+    "برای این حساب یا فضای کاری امکان استفاده از اشتراک وجود ندارد.",
+  "ChatGPT cannot check plan usage right now. Try again later.":
+    "فعلاً امکان بررسی سهمیهٔ اشتراک وجود ندارد. بعداً امتحان کن.",
+  "Summarize lecture": "خلاصهٔ جلسه",
+  "Teach the full lecture": "تدریس کامل جلسه",
+  "Explain every page": "توضیح همهٔ صفحه‌ها",
+  "This page is an image. Folio will include it for visual explanations.":
+    "این صفحه تصویری است. فولیو تصویر آن را برای توضیح می‌فرستد.",
+  "Choose a study mode.": "یک روش مطالعه انتخاب کن.",
+  "Choose a valid page range.": "بازهٔ صفحه‌ها را بررسی کن.",
+  "Other study options": "روش‌های دیگر مطالعه",
+  "Use Folio Desktop": "استفاده از نسخهٔ کامپیوتری",
+  "Folio Desktop": "فولیوی کامپیوتر",
+  "Using ChatGPT plan": "استفاده از اشتراک چت‌جی‌پی‌تی",
+  "Selected pages and instructions go to OpenAI. Longer selections can use multiple requests. Your plan and credit settings apply.":
+    "صفحه‌های انتخابی و دستور تو به اوپن‌ای‌آی فرستاده می‌شود. برای متن بلند ممکن است چند درخواست لازم باشد. محدودیت‌های اشتراک و تنظیمات اعتبارت اعمال می‌شوند.",
+  "Sign in and allow plan usage to generate and save answers here.":
+    "وارد حساب شو و اجازهٔ استفاده از اشتراکت را بده تا پاسخ‌ها همین‌جا ساخته و ذخیره شوند.",
+  "Use the desktop app to generate and save answers directly with your ChatGPT plan.":
+    "با نسخهٔ کامپیوتری می‌توانی از اشتراک خودت برای تولید و ذخیرهٔ مستقیم پاسخ‌ها استفاده کنی.",
+  "Study with your ChatGPT plan": "مطالعه با اشتراک چت‌جی‌پی‌تی",
+  "Folio Desktop runs on your computer. Read explanations as they arrive and save them in the course automatically.":
+    "نسخهٔ کامپیوتری فولیو روی سیستم خودت اجرا می‌شود. توضیحات را موقع تولید بخوان. پاسخ‌ها به‌طور خودکار در درس ذخیره می‌شوند.",
+  "Download and extract the app. With Node.js 24 or later installed, open Start-Folio.command on Mac or Start-Folio.cmd on Windows. Keep the terminal open.":
+    "برنامه را دانلود کن و از حالت فشرده خارج کن. بعد از نصب Node.js نسخهٔ ۲۴ یا بالاتر، در مک فایل Start-Folio.command و در ویندوز فایل Start-Folio.cmd را باز کن. پنجرهٔ ترمینال را باز نگه دار.",
+  "Select Continue with ChatGPT and approve plan usage for Folio.":
+    "با حساب چت‌جی‌پی‌تی وارد شو و اجازهٔ استفاده از اشتراک را به فولیو بده.",
+  "Select Open my cloud library to study the files you have here. Keep both tabs open.":
+    "برای مطالعهٔ فایل‌های سایت، «باز کردن کتابخانهٔ ابری من» را بزن و هر دو زبانه را باز نگه دار.",
+  "If a browser blocks the connection, export a full backup here and import it in Desktop.":
+    "اگر مرورگر مانع اتصال شد، در سایت پشتیبان کامل بگیر و آن را در نسخهٔ کامپیوتری وارد کن.",
+  "Download Folio Desktop": "دانلود برنامه",
+  "Open running app": "باز کردن برنامهٔ در حال اجرا",
+  "You’re using your ChatGPT plan": "اشتراک چت‌جی‌پی‌تی وصل شد",
+  "Where would you like to study?": "کدام کتابخانه را باز کنیم؟",
+  "Generate summaries, step-by-step lessons and practice in Folio. Your ChatGPT limits and credit settings apply.":
+    "خلاصه، تدریس قدم‌به‌قدم و تمرین را همین‌جا بساز. محدودیت‌های اشتراک و تنظیمات اعتبارت اعمال می‌شوند.",
+  "Allow Folio to use your ChatGPT plan for selected pages. No separate API billing is set up. You can review or revoke access in ChatGPT.":
+    "به فولیو اجازه بده صفحه‌های انتخابی را با اشتراک چت‌جی‌پی‌تی پردازش کند. صورت‌حساب جداگانه‌ای فعال نمی‌شود. دسترسی را می‌توانی در تنظیمات چت‌جی‌پی‌تی بررسی یا لغو کنی.",
+  "You signed in without plan access. Reconnect and allow plan usage to generate here.":
+    "اجازهٔ استفاده از اشتراک را نداده‌ای. برای تولید پاسخ در فولیو دوباره وصل شو و این دسترسی را تأیید کن.",
+  "Open my cloud library": "باز کردن کتابخانهٔ ابری من",
+  "Study on this computer": "مطالعه در کتابخانهٔ محلی",
+  "Import a backup": "ورود نسخهٔ پشتیبان",
+  "Continue without AI": "ادامه بدون هوش مصنوعی",
+  "Local books and cloud books stay separate. Open your cloud library for the courses you uploaded online.":
+    "کتابخانه‌های محلی و ابری جدا هستند. برای دیدن درس‌هایی که در سایت گذاشتی، کتابخانهٔ ابری را باز کن.",
+  "Your local guest library stays separate after sign-in.": "کتابخانهٔ مهمان بعد از ورود جدا می‌ماند.",
+  "Restart Folio Desktop to use direct generation.": "برای تولید مستقیم پاسخ، برنامه را دوباره اجرا کن.",
+  "Generation stopped before completion.": "تولید پاسخ پیش از تکمیل متوقف شد.",
+  "The study session has ended.": "جلسهٔ مطالعه تمام شد.",
+  "Study paused": "توقف مطالعه",
+  "Completed sections are kept while this window is open. Retry to continue at the unfinished section.":
+    "تا وقتی این پنجره باز است بخش‌های تکمیل‌شده باقی می‌مانند. با تلاش دوباره از بخش ناتمام ادامه بده.",
+  "ChatGPT settings": "تنظیمات چت‌جی‌پی‌تی",
+  "Retry generation": "تلاش دوباره",
+  "Reading your selection…": "در حال خواندن مطلب انتخابی…",
+  "Building your practice set…": "در حال ساخت مجموعهٔ تمرین…",
+  "The practice set was incomplete. Retry this section.":
+    "مجموعهٔ تمرین ناقص بود. تولید این بخش را دوباره امتحان کن.",
+  "Saving to your course…": "در حال ذخیره در درس…",
+  "Your result is still in this library. Export a backup before closing.":
+    "نتیجه همچنان در کتابخانه است. پیش از بستن برنامه پشتیبان بگیر.",
+  "Cloud tab disconnected. Reopen your cloud library to continue.":
+    "ارتباط با زبانهٔ ابری قطع شد. کتابخانهٔ ابری را دوباره باز کن.",
+  "Launch Folio Desktop on its default port.": "فولیو را روی درگاه پیش‌فرض اجرا کن.",
+  "Sign in with the same email in both Folio tabs.": "در هر دو زبانهٔ فولیو با یک ایمیل وارد شو.",
+  "Allow pop-ups to connect your cloud library.":
+    "برای اتصال کتابخانهٔ ابری اجازهٔ باز شدن پنجرهٔ جدید را بده.",
+  "In the cloud tab, sign in with the same account and select Allow this session. Keep both tabs open.":
+    "در زبانهٔ ابری با همان حساب وارد شو و «اجازه برای این جلسه» را بزن. هر دو زبانه را باز نگه دار.",
+  "This browser separated the two tabs. Reopen your cloud library from Desktop after signing in, or export a backup to import there.":
+    "مرورگر ارتباط دو زبانه را قطع کرده. بعد از ورود دوباره از نسخهٔ کامپیوتری کتابخانهٔ ابری را باز کن یا فایل پشتیبان را در آن وارد کن.",
+  "Connection declined.": "اتصال تأیید نشد.",
+  "Open your cloud library once before connecting.": "قبل از اتصال یک بار کتابخانهٔ ابری را باز کن.",
+  "Cloud library connected.": "کتابخانهٔ ابری وصل شد.",
+  "Connect Folio Desktop": "اتصال فولیو به کامپیوتر",
+  "Allow Folio Desktop on this computer to read and update this library through this tab? Only approve if you opened it from Folio Desktop.":
+    "به فولیوی این کامپیوتر اجازه می‌دهی کتابخانه را از طریق این زبانه بخواند و به‌روز کند؟ فقط وقتی تأیید کن که خودت این زبانه را از نسخهٔ کامپیوتری باز کرده باشی.",
+  "Allow this session": "اجازه برای این جلسه",
+  "Return to Folio Desktop to study. Keep this tab open for sync. Closing it disconnects Desktop.":
+    "برای مطالعه به نسخهٔ کامپیوتری برگرد. برای همگام‌سازی این زبانه را باز نگه دار. بستن آن ارتباط را قطع می‌کند.",
+  Disconnect: "قطع ارتباط",
+  "Return to Desktop": "بازگشت به برنامه",
+  "Return to local books": "بازگشت به کتابخانهٔ محلی",
+  "The connection stopped. Check your network and try again.":
+    "ارتباط قطع شد. اینترنت را بررسی کن و دوباره تلاش کن.",
+  "Connect your ChatGPT plan first.": "اول اجازهٔ استفاده از اشتراک چت‌جی‌پی‌تی را بده.",
+  "Plan access or usage limit reached. Check ChatGPT settings.":
+    "دسترسی یا سهمیهٔ اشتراک محدود شده. تنظیمات چت‌جی‌پی‌تی را بررسی کن.",
+  "ChatGPT plan limit reached. Review usage in Settings.":
+    "سهمیهٔ اشتراک تمام شده. مصرف را در تنظیمات بررسی کن.",
+  "ChatGPT did not return a complete answer.": "چت‌جی‌پی‌تی پاسخ کامل نداد.",
+}))
+  faStrings.set(en, fa);

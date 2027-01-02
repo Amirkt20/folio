@@ -510,3 +510,74 @@ function uiCount(n, unit) {
   };
   return isFa() && nouns[unit] ? digits(n) + " " + nouns[unit] : count(n, unit);
 }
+
+for (const [en, fa] of Object.entries({
+  "Open cloud library": "ورود به کتابخانهٔ ابری",
+  "Cloud library": "کتابخانهٔ ابری",
+  "Your files sync to your private account.": "فایل‌ها فقط در حساب شخصی خودت ذخیره و همگام می‌شوند.",
+  Synced: "همگام شد",
+  "Sync now": "همگام‌سازی",
+  "Syncing…": "در حال همگام‌سازی…",
+  "Review changes": "بررسی تغییرات",
+  "Unsaved changes": "تغییرات ذخیره نشده",
+  "Update available": "تغییرات جدید",
+  "Sync paused": "همگام‌سازی متوقف شد",
+  "Library updated": "کتابخانه به‌روز شد",
+  "Your library is up to date.": "کتابخانه به‌روز است.",
+  "Sync your library first.": "اول کتابخانه را همگام کن.",
+  "This removes the course and its materials from your library. Earlier versions may remain in automatic backups.":
+    "این درس و محتوای آن از کتابخانه حذف می‌شود. ممکن است نسخه‌های قبلی در پشتیبان‌های خودکار باقی بمانند.",
+  "This removes the item from your library. Earlier versions may remain in automatic backups.":
+    "این مورد از کتابخانه حذف می‌شود. ممکن است نسخه‌های قبلی در پشتیبان‌های خودکار باقی بمانند.",
+  "Session ended": "نشست پایان یافت",
+  "Sign in again to open your private library.": "برای دسترسی به کتابخانهٔ خودت دوباره وارد شو.",
+  "Export your edits before reloading. The saved cloud copy is unchanged.":
+    "پیش از بازخوانی از تغییراتت خروجی بگیر. نسخهٔ ابری تغییر نکرده است.",
+  "Changes overlap on two devices. Export a copy before opening the cloud version.":
+    "یک مورد روی دو دستگاه تغییر کرده است. قبل از باز کردن نسخهٔ ابری، از تغییراتت خروجی بگیر.",
+  "Open cloud copy?": "نسخهٔ ابری باز شود؟",
+  "Open cloud copy": "باز کردن نسخهٔ ابری",
+  "Unsaved edits on this device will be discarded. Export a copy first.":
+    "ویرایش‌های ذخیره‌نشدهٔ این دستگاه حذف می‌شوند. اول خروجی بگیر.",
+  "Checking storage…": "در حال بررسی فضای ذخیره‌سازی…",
+  "Automatic backups": "پشتیبان‌های خودکار",
+  "Import a guest library": "انتقال کتابخانهٔ مهمان",
+  "Original files and backups": "فایل‌های اصلی و نسخه‌های پشتیبان",
+  "Add to home screen": "افزودن به صفحهٔ اصلی",
+  "Folio keeps recent saves and daily versions for up to a week. Restoring creates a new version.":
+    "آخرین تغییرات و نسخه‌های روزانهٔ یک هفتهٔ اخیر نگه داشته می‌شوند. بازیابی، نسخهٔ تازه‌ای می‌سازد.",
+  "No earlier versions yet": "هنوز نسخهٔ قبلی نداری",
+  Restore: "بازیابی",
+  "Restore this version?": "این نسخه بازیابی شود؟",
+  "Your current library will remain in automatic backups.": "نسخهٔ فعلی در پشتیبان‌های خودکار می‌ماند.",
+  Import: "انتقال",
+  "Library imported": "کتابخانه منتقل شد",
+  "Add these courses?": "این درس‌ها اضافه شوند؟",
+  "This adds a copy to your cloud library and keeps your current courses.":
+    "یک کپی به کتابخانهٔ ابری اضافه می‌شود و درس‌های فعلی باقی می‌مانند.",
+  "In Safari on iPhone, tap Share, then Add to Home Screen.":
+    "در مرورگر سافاری آیفون روی اشتراک‌گذاری و سپس افزودن به صفحهٔ اصلی بزن.",
+  "In Chrome or Edge, open the browser menu and choose Install app or Add to Home screen. Folio needs an internet connection to open your cloud library.":
+    "در کروم یا اج از منوی مرورگر نصب برنامه یا افزودن به صفحهٔ اصلی را انتخاب کن. برای باز کردن کتابخانهٔ ابری باید به اینترنت وصل باشی.",
+  "With Folio tools": "با ابزارهای فولیو",
+  "Standard prompt": "درخواست معمولی",
+  "Study in ChatGPT": "مطالعه در چت‌جی‌پی‌تی",
+  "You are signed in. Your lectures, notes and scores sync across your devices.":
+    "وارد حساب شدی. جزوه‌ها، یادداشت‌ها و نمراتت بین دستگاه‌ها همگام می‌شوند.",
+  "Your login does not spend your ChatGPT allowance. Use a standard prompt in your own chat, or use the Folio tools if connected.":
+    "ورود به حساب از سهمیهٔ اشتراک کم نمی‌کند. درخواست آماده را به گفت‌وگوی خودت ببر یا اگر ابزارهای فولیو وصل هستند از آن‌ها استفاده کن.",
+  "Use this shortcut if your ChatGPT has the Folio tools. They read text from the selected lectures and can save the result to this account.":
+    "اگر در چت‌جی‌پی‌تی ابزارهای فولیو فعال هستند، با این میانبر می‌توانی متن جزوه‌های انتخابی را بخوانی و نتیجه را در همین حساب ذخیره کنی.",
+  "For scans or diagrams, attach the original in your chat. If Folio tools are unavailable, use the standard prompt instead.":
+    "برای اسکن یا نمودار، فایل اصلی را در گفت‌وگو پیوست کن. اگر ابزارهای فولیو در دسترس نبودند از درخواست معمولی استفاده کن.",
+  "Account recovery": "بازیابی حساب",
+  "Check your connection and try again.": "اینترنت را بررسی کن و دوباره تلاش کن.",
+  "Your file could not be synced. Export your edits and check your connection.":
+    "فایل همگام نشد. خروجی بگیر و اینترنت را بررسی کن.",
+  "File already exists or storage is full.": "فایل تکراری است یا فضای ذخیره‌سازی پر شده است.",
+  "Choose a non-empty file with a known size.": "یک فایل غیرخالی انتخاب کن.",
+  "The library could not be validated. Export a backup.": "ساختار کتابخانه معتبر نیست. نسخهٔ پشتیبان بگیر.",
+  "Library is too large. Export a backup.": "حجم کتابخانه زیاد است. نسخهٔ پشتیبان بگیر.",
+  "Unable to open this library. Check your connection.": "کتابخانه باز نشد. اتصال اینترنت را بررسی کن.",
+}))
+  faStrings.set(en, fa);

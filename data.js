@@ -249,6 +249,7 @@ function sample() {
   return s;
 }
 async function request(path, options = {}) {
+  if (me.mode === "hosted" && sessionEnded) throw Error("Session ended");
   const r = await fetch(path, {
     cache: "no-store",
     ...options,
@@ -256,7 +257,16 @@ async function request(path, options = {}) {
   });
   if (!r.ok) {
     const msg = await r.json().catch(() => ({}));
-    throw Error(msg.error || "Request failed (" + r.status + ").");
+    const err = Error(msg.error || "Request failed (" + r.status + ").");
+    err.status = r.status;
+    if (
+      me.mode === "hosted" &&
+      (r.status === 401 ||
+        r.status === 403 ||
+        (r.status === 409 && err.message.startsWith("Account changed.")))
+    )
+      expireCloudSession();
+    throw err;
   }
   return r;
 }
@@ -308,6 +318,7 @@ let saving = Promise.resolve(),
   prev = "",
   blocked = false;
 function save() {
+  if (me.mode === "hosted") return saveCloud();
   dirty = true;
   const data = JSON.stringify(S);
   saving = saving
@@ -360,6 +371,7 @@ function save() {
   return saving;
 }
 function warn(msg) {
+  if (sessionEnded) return;
   $("#savewarning")?.remove();
   const el = document.createElement("div");
   el.id = "savewarning";
@@ -367,7 +379,7 @@ function warn(msg) {
   document.body.appendChild(el);
 }
 window.addEventListener("beforeunload", (event) => {
-  if (saveError || dirty) {
+  if (!sessionEnded && (saveError || dirty)) {
     event.preventDefault();
     event.returnValue = true;
   }
@@ -396,7 +408,21 @@ async function init() {
     prev = d?.data || "";
     S = prev ? JSON.parse(prev) : sample();
     S.prefs.ui = S.prefs.ui === "fa" ? "fa" : "en";
-    if (!prev) await save();
+    if (me.mode === "hosted") {
+      if (!prev) S.prefs.by = me.name;
+      if (location.search.includes("lang=fa")) {
+        S.prefs.ui = "fa";
+        history.replaceState(null, "", "/");
+      }
+    }
+    if (!prev || (me.mode === "hosted" && JSON.stringify(S) !== prev)) await save();
+    if (me.mode === "hosted") {
+      if (blocked && !prev) {
+        const first = await (await request("/api/state")).json();
+        if (first.data) setSnapshot(first);
+      }
+      startCloud();
+    }
     draw();
     if (volatile) warn("Temporary session. Export a backup before closing this window.");
     if (location.search.includes("connected=1")) {
@@ -410,10 +436,13 @@ async function init() {
       toast("Sign-in did not finish. Check your account and try again.");
     }
   } catch (e) {
-    $("#app").innerHTML = `<section class="empty"><h2>${tr(
-      "Folio couldn’t open your library"
-    )}</h2><p>${esc(e.message)}</p><button class="primary" data-act="retry">${tr(
-      "Try again"
-    )}</button></section>`;
+    if (sessionEnded) return;
+    if (e.status === 401) {
+      location.replace("/");
+      return;
+    }
+    $("#app").innerHTML = `<section class="empty"><h2>${tr("Folio couldn’t open your library")}</h2><p>${esc(
+      e.message
+    )}</p><button class="primary" data-act="retry">${tr("Try again")}</button></section>`;
   }
 }

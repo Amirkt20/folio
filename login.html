@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#184f45"><title>Folio · Sign in</title><link rel="icon" href="/icon-192.png">
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#153a32;font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;background:#fdfcf8}
+main{min-height:100svh;display:grid;grid-template-columns:52% 48%}
+.art{background:#c9dcd0 url("/lake.jpg") 86% center/cover no-repeat;min-height:240px}
+.panel{display:flex;flex-direction:column;justify-content:space-between;padding:clamp(27px,4.2vw,80px) clamp(28px,5.6vw,112px) 36px}
+header,.brand,.enter{display:flex;align-items:center}
+header{justify-content:space-between}
+.brand{font:bold 2.2rem Georgia,serif;letter-spacing:-.05em;gap:10px}
+.brand img{width:44px;height:44px;border-radius:12px}
+a,button{color:#185448;text-underline-offset:4px;cursor:pointer}
+a:focus-visible,button:focus-visible{outline:3px solid #aa792e;outline-offset:4px}
+button{border:1px solid #cddbd3;border-radius:24px;padding:8px 18px;font:inherit;font-size:.95rem;background:none}
+section{width:min(100%,460px);align-self:center;margin:64px 0}
+h1{font:normal clamp(2.4rem,4vw,4.5rem)/1.07 Georgia,serif;margin:0 0 20px;letter-spacing:-.045em;text-wrap:balance}
+p{margin:0;color:#49635b;text-wrap:pretty;line-height:1.6}
+.enter{background:#184f45;justify-content:center;min-height:54px;padding:12px 20px;border-radius:12px;font-weight:600;text-decoration:none;color:white;margin:32px 0 14px;box-shadow:0 4px 10px #153d3010;transition:background .18s}
+.enter:hover{background:#0d3d34}
+.hint,footer{font-size:.9rem;color:#596b64}
+footer{padding-top:17px;border-top:1px solid #dfe5dc;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+[dir=rtl] h1{font:bold 2.3rem/1.6 Tahoma,sans-serif;letter-spacing:normal}
+[dir=rtl] body{font-family:Tahoma,sans-serif}
+@media(max-width:780px){main{grid-template-columns:1fr;grid-template-rows:min(35svh,340px) auto}.art{background-position:82% 55%;min-height:0}.panel{padding:24px max(24px,6.5vw)}section{margin:42px auto}h1{font-size:2.6rem}.brand{font-size:1.9rem}.brand img{width:38px;height:38px}.enter{margin:24px 0 10px}}
+</style></head>
+<body><main><div class="art" role="img" aria-label="A university library beside a mountain lake"></div>
+<div class="panel"><header><div class="brand" dir="ltr"><img src="/icon-192.png" alt="">Folio</div><button id="lang" lang="fa">فارسی</button></header>
+<section><h1 data-fa="کتابخانهٔ درسی من">Your study library</h1>
+<p data-fa="جزوه‌ها، یادداشت‌ها و فلش‌کارت‌ها را کنار هم نگه دار. روی هر دستگاهی از همان صفحه‌ای که بودی ادامه بده.">Keep your lectures, notes and flashcards together. Pick up on any device, right where you left off.</p>
+<a class="enter" href="/signin-with-chatgpt?return_to=%2F" target="_top" data-fa="ادامه با حساب چت‌جی‌پی‌تی">Continue with ChatGPT</a>
+<p class="hint" data-fa="با ایمیل یا گوگل طبق روشی که برای حسابت انتخاب کردی وارد شو. با ورود، فقط کتابخانهٔ خودت باز می‌شود.">Use your usual email or Google sign-in on the next screen. Each account has its own private library.</p></section>
+<footer><a href="https://help.openai.com/en/articles/4936828-resetting-or-changing-your-chatgpt-password" rel="noopener noreferrer" target="_blank" data-fa="راهنمای بازیابی رمز">Forgot your password?</a>
+<a href="https://amirkt20.github.io/folio/" rel="noopener noreferrer" target="_blank" data-fa="نسخهٔ آزمایشی بدون ورود">Try a guest library</a></footer></div></main>
+<script>
+const lang=document.querySelector("#lang"),copy=document.querySelectorAll("[data-fa]");
+copy.forEach(x=>x.dataset.en=x.textContent);
+lang.addEventListener("click",()=>{
+ const html=document.documentElement,fa=html.lang==="en";
+ html.lang=fa?"fa":"en";html.dir=fa?"rtl":"ltr";lang.lang=fa?"en":"fa";lang.textContent=fa?"English":"فارسی";
+ copy.forEach(x=>x.textContent=x.dataset[html.lang]);
+ document.querySelector(".enter").href=fa?"/signin-with-chatgpt?return_to=%2F%3Flang%3Dfa":"/signin-with-chatgpt?return_to=%2F";
+});
+</script></body></html>

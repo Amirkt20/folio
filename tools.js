@@ -14,11 +14,9 @@ function editCourse(id = "") {
  <label>${tr("Book cover")}</label><div class="swatches">${themes
         .map(
           (_, i) =>
-            `<label title="${tr(
+            `<label title="${tr(artNames[i])}"><input type="radio" name="cover" value="${i}" aria-label="${tr(
               artNames[i]
-            )}"><input type="radio" name="cover" value="${i}" aria-label="${tr(artNames[i])}" ${
-              variant === i ? "checked" : ""
-            }>${cover({ cover: i, name: "" })}</label>`
+            )}" ${variant === i ? "checked" : ""}>${cover({ cover: i, name: "" })}</label>`
         )
         .join("")}</div>
  <label class="check"><input type="checkbox" name="pin" ${old?.pin ? "checked" : ""}>${tr(
@@ -144,7 +142,9 @@ function removeItem(id) {
   if (!group) return;
   confirmDo(
     "Delete this item?",
-    group === "lectures"
+    me.mode === "hosted"
+      ? "This removes the item from your library. Earlier versions may remain in automatic backups."
+      : group === "lectures"
       ? "Its notes, questions and cards will remain in the course. The original file will be deleted."
       : "This item will be permanently removed from your library.",
     "Delete",
@@ -192,8 +192,7 @@ function search() {
         if (has(c.front) || has(c.back))
           add("editCard", c.id, "Layers", c.front, tr("Flashcard") + " · " + course(c.cid).name);
       for (const q of S.questions)
-        if (has(q.q) || has(q.why))
-          add("editQuestion", q.id, "ClipboardList", q.q, tr("Practice question"));
+        if (has(q.q) || has(q.why)) add("editQuestion", q.id, "ClipboardList", q.q, tr("Practice question"));
       for (const l of S.lectures)
         l.pages.forEach((p, i) => {
           if (has(p))
@@ -229,14 +228,12 @@ function planner() {
                 x.done ? "checked" : ""
               }><span class="${x.done ? "strike" : ""}" dir="auto">${esc(x.title)}<small class="${
                 x.date < localDay() && !x.done ? "red" : ""
-              }">${esc(course(x.cid)?.name || tr("Personal"))} · ${dated(
-                x.date
-              )}</small></span></label>${ib("newTask", "Pencil", "Edit task", x.id)}${ib(
-                "removeItem",
-                "Trash2",
-                "Delete task",
+              }">${esc(course(x.cid)?.name || tr("Personal"))} · ${dated(x.date)}</small></span></label>${ib(
+                "newTask",
+                "Pencil",
+                "Edit task",
                 x.id
-              )}</div>`
+              )}${ib("removeItem", "Trash2", "Delete task", x.id)}</div>`
           )
           .join("")}</div>`
       : empty(
@@ -332,11 +329,11 @@ function stats() {
       const a = of("lectures", c.id),
         r = a.reduce((n, x) => n + x.read.length, 0),
         p = a.reduce((n, x) => n + x.pages.length, 0);
-      return `<button class="row" data-act="course" data-id="${c.id}">${dot(
-        c
-      )}<span class="fmain clip">${esc(c.name)}</span><progress max="${
-        p || 1
-      }" value="${r}"></progress><span>${p ? Math.round((r / p) * 100) : 0}%</span></button>`;
+      return `<button class="row" data-act="course" data-id="${c.id}">${dot(c)}<span class="fmain clip">${esc(
+        c.name
+      )}</span><progress max="${p || 1}" value="${r}"></progress><span>${
+        p ? Math.round((r / p) * 100) : 0
+      }%</span></button>`;
     })
     .join("")}</div>
  <div class="sectionHead"><h2>${tr("Exam history")}</h2></div>${
@@ -428,15 +425,18 @@ function reminders() {
 function settings(section = "prefs") {
   const p = S.prefs,
     app = me.mode === "local";
-  const options = `<div class="accountInfo"><div class="eyebrow">ChatGPT</div><h3>${
-    me.plan
-      ? tr("Connected to your plan")
-      : me.connected
-      ? tr("Sign-in only")
-      : app
-      ? tr("Your personal connection")
-      : tr("ChatGPT handoff")
-  }</h3>
+  const options =
+    me.mode === "hosted"
+      ? cloudSettings()
+      : `<div class="accountInfo"><div class="eyebrow">ChatGPT</div><h3>${
+          me.plan
+            ? tr("Connected to your plan")
+            : me.connected
+            ? tr("Sign-in only")
+            : app
+            ? tr("Your personal connection")
+            : tr("ChatGPT handoff")
+        }</h3>
  <p>${
    me.plan
      ? tr(
@@ -484,14 +484,14 @@ function settings(section = "prefs") {
        )}</a>`
      : ""
  } <a target="_blank" rel="noopener noreferrer" href="https://chatgpt.com/#settings/Usage">${tr(
-    "Manage ChatGPT usage"
-  )}</a>${
-    me.mode === "hosted"
-      ? `<p>${tr(
-          "Where the private Folio plugin is available in ChatGPT, ask it to open a course and save a study set. Reload this library after it saves."
-        )}</p><a target="_top" href="/signout-with-chatgpt?return_to=%2F">${tr("Sign out")}</a>`
-      : ""
-  }</div>`;
+          "Manage ChatGPT usage"
+        )}</a>${
+          me.mode === "hosted"
+            ? `<p>${tr(
+                "Where the private Folio plugin is available in ChatGPT, ask it to open a course and save a study set. Reload this library after it saves."
+              )}</p><a target="_top" href="/signout-with-chatgpt?return_to=%2F">${tr("Sign out")}</a>`
+            : ""
+        }</div>`;
   modal(
     "Settings",
     `<div class="tabs">${[
@@ -511,14 +511,20 @@ function settings(section = "prefs") {
                "This library lives in this browser on this device. Clearing browser data or moving this file may hide it."
              )
            : me.mode === "hosted"
-           ? tr("Materials are stored under your signed-in account on this private site.")
+           ? tr("Your files sync to your private account.")
            : tr("Your personal library and files are stored on this device under the current account.")
-       } ${tr("Backups include your documents and study records, never login credentials.")}</p>${btn(
-         "export",
-         "Export full backup",
-         "Download",
+       } ${tr("Backups include your documents and study records, never login credentials.")}</p>${
+         me.mode === "hosted"
+           ? btn("cloud", "Cloud library", "Cloud", "outline") +
+             btn("cloudImport", "Import a guest library", "Upload", "outline") +
+             btn("cloudHistory", "Automatic backups", "History", "outline")
+           : ""
+       }${btn("export", "Export full backup", "Download", "outline")}${btn(
+         "restore",
+         "Restore backup",
+         "Upload",
          "outline"
-       )}${btn("restore", "Restore backup", "Upload", "outline")}${
+       )}${
          S.courses.some((c) => c.sample)
            ? btn("removeSamples", "Remove sample courses", "Trash2", "choice red")
            : btn("loadSamples", "Add sample courses", "BookOpen", "outline")

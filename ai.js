@@ -50,12 +50,12 @@ function tutor(c, l = "", kind = "exam", p = null, noteId = "") {
          "textbtn"
        )}</div></div>`
  }
- <footer>${btn("quick", "Offline tools", "FileText", "outline")}${btn(
-      "manual",
-      "Prepare prompt",
-      "Copy",
-      connected ? "outline" : "primary"
-    )}${
+ <footer>${me.mode === "hosted" ? btn("linkedStudy", "With Folio tools", "Sparkles", "outline") : ""}${btn(
+      "quick",
+      "Offline tools",
+      "FileText",
+      "outline"
+    )}${btn("manual", "Prepare prompt", "Copy", connected ? "outline" : "primary")}${
       connected
         ? '<button type="submit" class="primary">' +
           ic("Sparkles", 17) +
@@ -80,6 +80,8 @@ function tutor(c, l = "", kind = "exam", p = null, noteId = "") {
     for (const input of [f.useNotes, f.images]) input.parentElement.style.display = "none";
   }
   function setRange(pos = null) {
+    const linked = $('[data-act="linkedStudy"]');
+    if (linked) linked.style.display = noteId ? "none" : "";
     if (noteId) {
       $("#range").textContent = tr("Source note") + " · " + note(noteId).title;
       return;
@@ -189,9 +191,7 @@ function buildJob(d) {
   for (const p of pages) {
     if (
       part.length &&
-      (len + p.text.length > 48000 ||
-        images + (p.image ? 1 : 0) > 6 ||
-        (k === "explain" && part.length >= 8))
+      (len + p.text.length > 48000 || images + (p.image ? 1 : 0) > 6 || (k === "explain" && part.length >= 8))
     ) {
       chunks.push(part);
       part = [];
@@ -283,9 +283,7 @@ async function makeJob(mode) {
         job,
         results.join("\n\n"),
         e.message +
-          (results.length
-            ? " Only " + results.length + " of " + job.chunks.length + " parts finished."
-            : "")
+          (results.length ? " Only " + results.length + " of " + job.chunks.length + " parts finished." : "")
       );
     }
   }

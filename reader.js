@@ -6,9 +6,7 @@ let pdfLib,
   readerTab = "study",
   readerMode = "page";
 function toURL(src, mime = "text/javascript") {
-  return URL.createObjectURL(
-    new Blob([Uint8Array.from(atob(src), (v) => v.charCodeAt(0))], { type: mime })
-  );
+  return URL.createObjectURL(new Blob([Uint8Array.from(atob(src), (v) => v.charCodeAt(0))], { type: mime }));
 }
 async function pdfAPI() {
   if (!pdfPromise)
@@ -184,6 +182,8 @@ async function importFiles(files, courseId = cid, asNote = false) {
           t: now(),
         });
       await save();
+      if (saveError)
+        throw Error("Your file could not be synced. Export your edits and check your connection.");
       successes++;
     } catch (e) {
       problems.push(file.name + " — " + tr(e.message));
@@ -277,15 +277,7 @@ function reader() {
     "Focus timer"
   )}${ib("lectureMenu", "Ellipsis", "Lecture options", lid)}</div>
  <div class="readerGrid"><section class="viewer">
- <div class="pageTools">${ib(
-   "prev",
-   "ChevronLeft",
-   "Previous page",
-   "",
-   "",
-   21,
-   pos === 0 ? "disabled" : ""
- )}
+ <div class="pageTools">${ib("prev", "ChevronLeft", "Previous page", "", "", 21, pos === 0 ? "disabled" : "")}
  <span><input id="pageInput" type="number" min="1" max="${l.pages.length}" value="${
     pos + 1
   }" aria-label="${tr("Page")}"> / ${l.pages.length}</span>${ib(

@@ -81,6 +81,7 @@ function empty(icon, title, detail = "", action = "") {
   }${action}</div>`;
 }
 function toast(msg) {
+  if (sessionEnded) return;
   const e = $("#toast");
   ($("dialog") || document.body).append(e);
   clearTimeout(toast.id);
@@ -90,6 +91,7 @@ function toast(msg) {
 }
 let oldFocus, cleanDialog;
 function modal(title, body, wide = "", handler = null, literal = false) {
+  if (sessionEnded) return;
   if (!$("#overlay dialog")) oldFocus = document.activeElement;
   if (cleanDialog) {
     cleanDialog();
@@ -217,7 +219,14 @@ function sidebar() {
      )
      .join("") || btn("pins", "Pin a course", "Pin", "navitem")
  }</div>
- <div class="bottom"><button data-act="timer" class="timer"><span>${ic("Timer", 20)} ${tr(
+ <div class="bottom">${
+   publicDemo()
+     ? `<a href="https://folio-study-library.lankyrhino6.chatgpt.site/" class="navitem" target="_blank" rel="noopener noreferrer">${ic(
+         "Cloud",
+         20
+       )}${tr("Open cloud library")}</a>`
+     : ""
+ }<button data-act="timer" class="timer"><span>${ic("Timer", 20)} ${tr(
     "Focus timer"
   )}</span><strong id="miniClock">${clockString()}</strong></button>
  ${btn(
@@ -229,7 +238,12 @@ function sidebar() {
  ${btn("settings", "Settings", "Settings", "navitem")}</div></aside>`;
 }
 function mainHeader(title) {
-  const name = me.name && me.name !== "Guest" ? me.name : S.prefs.by;
+  const name =
+    me.mode === "hosted" && S.prefs.by && S.prefs.by !== "Guest"
+      ? S.prefs.by
+      : me.name && me.name !== "Guest"
+      ? me.name
+      : S.prefs.by;
   const initials = name
     .split(/[\s@.]+/)
     .slice(0, 2)
@@ -240,16 +254,18 @@ function mainHeader(title) {
   return `<div class="mast">${ib("menu", "Menu", "Menu", "", "mobile")}<h1 dir="auto" class="clip">${esc(
     title
   )}</h1>
- <div class="tools"><button class="search" data-act="search" aria-label="${tr("Search library")}">${ic(
-    "Search",
-    18
-  )}<span>${tr("Search library")}</span><kbd>⌘ K</kbd></button>
+ <div class="tools">${
+   me.mode === "hosted" ? cloudMark() : ""
+ }<button class="search" data-act="search" aria-label="${tr("Search library")}">${ic("Search", 18)}<span>${tr(
+    "Search library"
+  )}</span><kbd>⌘ K</kbd></button>
  ${ib("bell", "Bell", "Review reminders", "", due ? "indicator" : "", 21)}
- <button aria-label="${tr("Your profile")}" class="avatar" data-act="settings" title="${esc(name)}">${
-    name === "Guest" ? ic("User", 21) : esc(initials)
-  }</button></div></div>`;
+ <button aria-label="${tr("Your profile")}" class="avatar" data-act="${
+    me.mode === "hosted" ? "cloud" : "settings"
+  }" title="${esc(name)}">${name === "Guest" ? ic("User", 21) : esc(initials)}</button></div></div>`;
 }
 function draw() {
+  if (sessionEnded) return;
   applyLocale();
   if (cid && !course(cid)) {
     cid = "";
@@ -364,9 +380,9 @@ function recent(limit) {
 function row(x) {
   const c = course(x.cid),
     isNote = x.what === "note";
-  return `<button data-act="${isNote ? "note" : "reader"}" data-id="${
-    x.id
-  }" class="row"><i class="fileicon ${isNote ? "notefile" : ""}">${ic(
+  return `<button data-act="${isNote ? "note" : "reader"}" data-id="${x.id}" class="row"><i class="fileicon ${
+    isNote ? "notefile" : ""
+  }">${ic(
     isNote
       ? "NotebookPen"
       : x.kind === "PDF"

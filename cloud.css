@@ -1,0 +1,117 @@
+.cloudMark {
+  display: inline-flex;
+  gap: 7px;
+  align-items: center;
+  color: #226457;
+  padding: 6px 9px;
+  border-radius: 8px;
+  font-size: 0.88rem;
+}
+.cloudMark.issue {
+  color: #99311e;
+  background: #fff0df;
+}
+.cloudMark:hover {
+  background: #e5eee7;
+}
+.identityBox,
+.syncLine {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+.identityBox {
+  background: #eef3ec;
+  border-radius: 14px;
+  padding: 18px;
+}
+.identityBox > div,
+.syncLine > div {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.cloudAvatar {
+  padding: 10px;
+  border-radius: 50%;
+  background: #daeadf;
+  color: var(--brand);
+  display: grid;
+  place-items: center;
+}
+.syncLine {
+  border-bottom: 1px solid var(--line);
+  padding-block: 8px;
+}
+.syncLine small,
+.identityBox span {
+  display: block;
+  color: #54685e;
+  font-size: 0.9rem;
+}
+#storageInfo progress {
+  width: 100%;
+  margin-bottom: 4px;
+}
+#storageInfo small {
+  font-size: 0.875rem;
+}
+.accountInfo {
+  overflow-wrap: anywhere;
+}
+#syncLabel {
+  font-size: 0.95rem;
+}
+@media (max-width: 1150px) {
+  .cloudMark span {
+    display: none;
+  }
+  .cloudMark {
+    padding-inline: 6px;
+  }
+  .mast .tools {
+    gap: 10px;
+  }
+}
+@media (max-width: 660px) {
+  .mast .tools {
+    gap: 5px;
+  }
+  .mast {
+    gap: 5px;
+  }
+  .cloudMark {
+    padding-inline: 5px;
+  }
+  .mast h1 {
+    min-width: 0;
+  }
+  .identityBox {
+    gap: 10px;
+    padding: 14px;
+  }
+  .syncLine {
+    gap: 10px;
+  }
+}
+@media (max-width: 420px) {
+  .mast .tools {
+    gap: 1px;
+  }
+  .mast .tools .ib,
+  .mast .tools .search {
+    width: 34px;
+    min-width: 30px;
+  }
+  .mast h1 {
+    font-size: 1.38rem;
+  }
+  .mast .avatar {
+    width: 34px;
+    height: 34px;
+    min-height: 34px;
+  }
+  .mast {
+    gap: 3px;
+  }
+}

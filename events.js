@@ -45,6 +45,27 @@ function usePage(id) {
   go("reader", x.lid);
 }
 const actions = {
+  cloud: () => cloudAccount(),
+  cloudHistory: () => cloudHistory(),
+  recoverCloud: (id) => recoverCloud(id),
+  cloudImport: () => cloudImport(),
+  linkedStudy: () => connectedStudy(),
+  installCloud: () => installCloud(),
+  cloudExit: () => cloudExit(),
+  syncNow: async () => {
+    closeModal();
+    await syncCloud(true);
+  },
+  loadRemote: () =>
+    confirmDo(
+      "Open cloud copy?",
+      "Unsaved edits on this device will be discarded. Export a copy first.",
+      "Open cloud copy",
+      () => {
+        saveError = dirty = false;
+        location.reload();
+      }
+    ),
   retry: () => location.reload(),
   close: closeModal,
   go: (id) => go(id),
@@ -69,11 +90,15 @@ const actions = {
   deleteCourse: (id) =>
     confirmDo(
       "Delete this course?",
-      isFa()
+      me.mode === "hosted"
+        ? tr(
+            "This removes the course and its materials from your library. Earlier versions may remain in automatic backups."
+          )
+        : isFa()
         ? "همهٔ جلسه‌ها، یادداشت‌ها، کارت‌ها و تمرین‌های «" + course(id).name + "» برای همیشه حذف می‌شوند."
         : "All lectures, notes, cards and practice data in " +
-            course(id).name +
-            " will be permanently deleted.",
+          course(id).name +
+          " will be permanently deleted.",
       "Delete course",
       () => deleteStuff([id], "courses")
     ),
@@ -215,8 +240,7 @@ const actions = {
   capture: () => {
     const sel = getSelection(),
       text = sel.toString().trim();
-    if (!text || !$("#sheet").contains(sel.anchorNode))
-      return toast("Select a passage in text view first.");
+    if (!text || !$("#sheet").contains(sel.anchorNode)) return toast("Select a passage in text view first.");
     editNote("", {
       title: lecture(lid).title + (isFa() ? " · ص. " : " · p. ") + (lecture(lid).page + 1),
       body: "> " + text,

@@ -472,3 +472,31 @@ test("Settings expose a persistent reversible locale without changing note conte
   assert.equal(run("document.documentElement.lang"), "en");
   assert.match(items["#app"].innerHTML, /My courses/);
 });
+
+test("Independent edits on two devices merge and same-note edits never overwrite", () => {
+  const { run } = app();
+  run(
+    "const base=structuredClone(S),a=structuredClone(S),b=structuredClone(S);a.notes[1].title='Local';b.notes[2].body='Remote';b.prefs.language='Persian';a.prefs.writing='Dutch';const merged=mergeCloud(base,a,b)"
+  );
+  assert.equal(run("merged.notes[1].title"), "Local");
+  assert.equal(run("merged.notes[2].body"), "Remote");
+  assert.equal(run("merged.prefs.writing"), "Dutch");
+  assert.equal(run("merged.prefs.language"), "Persian");
+  assert.throws(() => run("b.notes[1].title='Conflict';mergeCloud(base,a,b)"), /overlap/);
+  assert.throws(() => run("mergeCloud(base,a,blank())"), /overlap/);
+});
+test("Hosted account and backup controls are localized, with no paid generation fallback", () => {
+  const { run, items } = app();
+  items.dialog = items["#overlay"];
+  items["#form"] = {};
+  run(
+    "me={mode:'hosted',owner:'example',connected:true,name:'Cloud user',email:'student@example.org'};draw();settings('account')"
+  );
+  assert.match(items["#app"].innerHTML, /Cloud library/);
+  assert.match(items["#overlay"].innerHTML, /Cloud user/);
+  assert.doesNotMatch(items["#overlay"].innerHTML, /API key|Sign-in only/);
+  run("S.prefs.ui='fa';draw();settings('storage')");
+  assert.equal(run("document.documentElement.dir"), "rtl");
+  assert.match(items["#overlay"].innerHTML, /پشتیبان/);
+  assert.match(items["#overlay"].innerHTML, /cloudImport/);
+});
